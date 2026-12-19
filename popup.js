@@ -1,3 +1,4 @@
+localizePage();
 const input = document.getElementById("lang");
 const list = document.getElementById("list");
 const icon = document.getElementById("icon");
@@ -28,7 +29,7 @@ function render(query = "") {
   if (!shown.length) {
     const li = document.createElement("li");
     li.className = "empty";
-    li.textContent = "No language found";
+    li.textContent = t("noLanguageFound");
     list.append(li);
   }
   shown.forEach(([code, name], i) => {

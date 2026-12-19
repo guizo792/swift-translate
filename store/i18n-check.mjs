@@ -1,0 +1,123 @@
+// Opens every screen with the browser in another language and checks what it says: node i18n-check.mjs fr
+// With --pseudo the language is a marked copy of English, so any text that bypasses _locales stands out.
+// Never calls Google: the service worker's fetch is replaced. Screenshots go to .i18n/<language>/.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { launch, configure, ROOT } from './launch.mjs';
+
+const lang = process.argv[2] || 'en';
+const pseudo = process.argv.includes('--pseudo');
+const folder = lang.replace('-', '_');
+const read = (locale) => JSON.parse(fs.readFileSync(path.join(ROOT, '_locales', locale, 'messages.json'), 'utf8'));
+const en = read('en');
+
+let root = ROOT;
+if (pseudo) {
+  root = fs.mkdtempSync(path.join(os.tmpdir(), 'swift-translate-pseudo-'));
+  for (const f of ['manifest.json', 'background.js', 'content.js', 'languages.js', 'i18n.js', 'popup.html', 'popup.js',
+    'vocab.html', 'vocab.js', 'icons', '_locales']) fs.cpSync(path.join(ROOT, f), path.join(root, f), { recursive: true });
+  const marked = Object.fromEntries(Object.entries(en).map(([k, v]) => [k, { message: `¤${v.message}` }]));
+  fs.mkdirSync(path.join(root, '_locales', folder), { recursive: true });
+  fs.writeFileSync(path.join(root, '_locales', folder, 'messages.json'), JSON.stringify(marked));
+}
+const messages = pseudo ? JSON.parse(fs.readFileSync(path.join(root, '_locales', folder, 'messages.json'), 'utf8')) : read(folder);
+const msg = (key) => messages[key].message;
+const shots = path.join(import.meta.dirname, '.i18n', lang);
+fs.mkdirSync(shots, { recursive: true });
+
+const { context, worker, extensionId, close } = await launch({ lang, root, viewport: { width: 900, height: 700 } });
+const problems = [];
+
+/** Every text and label on the page, shadow roots included, must not be English that has a translation. */
+async function noEnglish(page, surface) {
+  const found = await page.evaluate(() => {
+    const out = [document.title];
+    const walk = (node) => {
+      if (node.nodeType === Node.TEXT_NODE) out.push(node.data);
+      if (node.nodeType !== Node.ELEMENT_NODE && node.nodeType !== Node.DOCUMENT_FRAGMENT_NODE) return;
+      if (['STYLE', 'SCRIPT'].includes(node.nodeName)) return;
+      for (const a of ['title', 'placeholder', 'aria-label']) if (node.getAttribute?.(a)) out.push(node.getAttribute(a));
+      if (node.shadowRoot) walk(node.shadowRoot);
+      node.childNodes.forEach(walk);
+    };
+    walk(document.body);
+    return out.map((s) => s.replaceAll('Swift Translate', '').trim()).filter(Boolean);
+  });
+  for (const [key, { message }] of Object.entries(en)) {
+    if (msg(key) === message) continue;
+    const part = message.split('$1').sort((a, b) => b.length - a.length)[0].trim();
+    const bad = found.find((s) => (pseudo ? s.includes(part) && !s.includes('¤') : s === message));
+    if (bad) problems.push(`${surface}: English "${bad}" (${key})`);
+  }
+}
+const expect = (ok, what) => { if (!ok) problems.push(what); };
+
+const stub = (status) => worker.evaluate((status) => {
+  globalThis.fetch = async () => ({
+    ok: status === 200, status,
+    json: async () => [[['Hallo', 'Hello']], [['noun', ['Gruß']]], 'en', null, null, null, null, null, null, null, null,
+      [['noun', [[['hi', 'howdy']]]]], [['noun', [['a greeting', null, 'hello there']]]]],
+  });
+}, status);
+
+try {
+  await configure(worker, { targetLang: 'de', theme: 'light', recentLangs: ['fr'] });
+  await stub(200);
+  const ui = await worker.evaluate(() => chrome.i18n.getUILanguage());
+  const page = await context.newPage();
+  page.setDefaultTimeout(8000);
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // no half-faded screenshots
+  const ext = (file) => `chrome-extension://${extensionId}/${file}`;
+
+  await page.goto(ext('popup.html'));
+  await noEnglish(page, 'toolbar popup');
+  await page.screenshot({ path: path.join(shots, 'popup.png') });
+  await page.fill('#lang', 'zzzz');
+  await noEnglish(page, 'toolbar popup, no match');
+
+  await page.goto(ext('vocab.html'));
+  await noEnglish(page, 'saved words, empty');
+  await worker.evaluate(() => chrome.storage.local.set({ vocab: [{ id: 1, text: 'Hello', translation: 'Hallo', sl: 'en', tl: 'de', savedAt: 1 }] }));
+  await page.waitForSelector('.card');
+  await noEnglish(page, 'saved words');
+  await page.screenshot({ path: path.join(shots, 'vocab.png') });
+  await page.fill('#search', 'zzzz');
+  await noEnglish(page, 'saved words, no match');
+
+  await context.route('http://i18n.test/', (r) => r.fulfill({ contentType: 'text/html; charset=utf-8', body: '<p style="font:30px serif;margin:40px">Hello world</p>' }));
+  await page.goto('http://i18n.test/');
+  await page.mouse.dblclick(70, 57);
+  const icon = page.locator(`button[title="${msg('translate')}"], button[title="Translate"]`);
+  await icon.waitFor();
+  await noEnglish(page, 'selection icon');
+  await icon.click();
+  await page.locator('#res', { hasText: 'Hallo' }).waitFor();
+  await page.locator('.dict-toggle').click();
+  await noEnglish(page, 'translation popup');
+  expect((await page.locator('.gt-box').getAttribute('lang')) === ui, `popup lang is not ${ui}`);
+  expect((await page.locator('#res').getAttribute('lang')) === 'de', 'result lang is not the target language');
+  await page.screenshot({ path: path.join(shots, 'translation.png') });
+  await page.locator('#theme-btn').click();
+  expect((await page.locator('#res').getAttribute('lang')) === 'de', 'result lang lost on theme change');
+  await noEnglish(page, 'translation popup after theme change');
+
+  await page.locator('#sl .lang-btn').click();
+  await noEnglish(page, 'language panel');
+  expect((await page.locator('.lang-panel').getAttribute('lang')) === ui, `language panel lang is not ${ui}`);
+  await page.screenshot({ path: path.join(shots, 'picker.png') });
+  await page.fill('.lang-search', 'zzzz');
+  await noEnglish(page, 'language panel, no match');
+  await page.keyboard.press('Escape');
+
+  await stub(429);
+  await page.locator('#rev-btn').click();
+  await page.locator('#res', { hasNotText: '...' }).waitFor({ timeout: 15000 });
+  await noEnglish(page, 'refused lookup');
+} finally {
+  await close();
+  if (pseudo) fs.rmSync(root, { recursive: true, force: true });
+}
+assert.deepEqual(problems, []);
+console.log(`${lang}${pseudo ? ' (pseudo)' : ''}: ok`);

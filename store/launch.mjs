@@ -9,13 +9,13 @@ export const ROOT = path.resolve(import.meta.dirname, '..');
 const BROWSER_PATH =
   process.env.BROWSER_PATH || 'C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\brave.exe';
 
-export async function launch({ viewport, deviceScaleFactor = 1, recordVideo, colorScheme = 'light' } = {}) {
+export async function launch({ viewport, deviceScaleFactor = 1, recordVideo, colorScheme = 'light', lang, root = ROOT } = {}) {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'swift-translate-assets-'));
   const context = await chromium.launchPersistentContext(profile, {
     executablePath: BROWSER_PATH,
     headless: false, // '--headless=new' below: the old headless mode can't load extensions
     ignoreDefaultArgs: ['--disable-extensions'],
-    args: [`--disable-extensions-except=${ROOT}`, `--load-extension=${ROOT}`, '--headless=new'],
+    args: [`--disable-extensions-except=${root}`, `--load-extension=${root}`, '--headless=new', ...(lang ? [`--lang=${lang}`] : [])],
     viewport,
     deviceScaleFactor,
     colorScheme,
