@@ -61,7 +61,7 @@ function removeSelectionIcon() {
   }
 }
 
-function showSelectionIcon(text, rect) {
+function showSelectionIcon(text, cursor) {
   removeSelectionIcon();
   // Match the popup's theme, which the user picks with the sun/moon button
   chrome.storage.sync.get(
@@ -71,12 +71,12 @@ function showSelectionIcon(text, rect) {
       if (!showIcon) return;
       // The selection may have changed while storage was being read
       if (window.getSelection().toString().trim() !== text) return;
-      buildSelectionIcon(text, rect, theme === "dark");
+      buildSelectionIcon(text, cursor, theme === "dark");
     },
   );
 }
 
-function buildSelectionIcon(text, rect, dark) {
+function buildSelectionIcon(text, cursor, dark) {
   removeSelectionIcon();
   iconHost = document.createElement("div");
   const shadow = iconHost.attachShadow({ mode: "open" });
@@ -84,8 +84,8 @@ function buildSelectionIcon(text, rect, dark) {
     <style>
       button {
         position: absolute; z-index: 2147483647; width: 30px; height: 30px;
-        top: ${Math.max(8, Math.min(rect.bottom + 6, window.innerHeight - 38)) + window.scrollY}px;
-        left: ${Math.max(8, Math.min(rect.right + window.scrollX, window.scrollX + window.innerWidth - 38))}px;
+        top: ${Math.max(8, Math.min(cursor.y + 16, window.innerHeight - 38)) + window.scrollY}px;
+        left: ${Math.max(8, Math.min(cursor.x + window.scrollX, window.scrollX + window.innerWidth - 38))}px;
         border-radius: 8px; border: 1px solid ${dark ? "#3c4043" : "#dadce0"};
         background: ${dark ? "#2d2e31" : "#ffffff"};
         box-shadow: 0 2px 8px rgba(0,0,0,0.2); cursor: pointer; padding: 0;
@@ -124,7 +124,8 @@ document.addEventListener("mouseup", (e) => {
     if (!text || sel.rangeCount === 0) return;
     const rect = sel.getRangeAt(0).getBoundingClientRect();
     if (!rect.width && !rect.height) return;
-    showSelectionIcon(text, rect);
+    // Where the button was released, which on several lines is far from the selection's bounding box
+    showSelectionIcon(text, { x: e.clientX, y: e.clientY });
   }, 0);
 });
 
