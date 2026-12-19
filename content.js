@@ -31,7 +31,7 @@ function startTranslation(text) {
   chrome.storage.sync.get(
     {
       sourceLang: "auto",
-      targetLang: "en",
+      targetLang: defaultTarget(chrome.i18n.getUILanguage()),
       recentLangs: [],
       theme: window.matchMedia("(prefers-color-scheme: dark)").matches
         ? "dark"
@@ -564,7 +564,7 @@ function showOverlay(originalText, initialSl, initialTl, coords, context = "") {
       // With "Detect Language" the old source is whatever Google detected (it still calls Hebrew "iw").
       const detected = lastDetected === "iw" ? "he" : lastDetected;
       slEl.value = tlEl.value;
-      tlEl.value = oldSl === "auto" ? (LANGUAGES[detected] ? detected : "en") : oldSl;
+      tlEl.value = oldSl === "auto" ? (LANGUAGES[detected] ? detected : defaultTarget(chrome.i18n.getUILanguage())) : oldSl;
       if (translation) setOriginalText(translation);
       chrome.storage.sync.set({
         sourceLang: slEl.value,

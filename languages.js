@@ -72,3 +72,11 @@ const LANGUAGES = {
   uz: "Uzbek",
   vi: "Vietnamese",
 };
+
+// The language to translate into for someone who has not picked one: the browser's, if we list it
+function defaultTarget(uiLanguage) {
+  const [base, region] = String(uiLanguage).split("-");
+  if (base === "zh") return region === "TW" || region === "HK" ? "zh-TW" : "zh-CN";
+  const code = { nb: "no", iw: "he" }[base] || base;
+  return code !== "auto" && Object.hasOwn(LANGUAGES, code) ? code : "en";
+}

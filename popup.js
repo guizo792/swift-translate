@@ -2,7 +2,8 @@ const input = document.getElementById("lang");
 const list = document.getElementById("list");
 const icon = document.getElementById("icon");
 const languages = Object.entries(LANGUAGES).filter(([code]) => code !== "auto");
-let current = "en";
+const fallback = defaultTarget(chrome.i18n.getUILanguage());
+let current = fallback;
 let shown = [];
 let active = 0;
 
@@ -68,9 +69,9 @@ input.onkeydown = (e) => {
 };
 
 chrome.storage.sync.get(
-  { targetLang: "en", showIcon: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light" },
+  { targetLang: fallback, showIcon: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light" },
   (data) => {
-    current = LANGUAGES[data.targetLang] ? data.targetLang : "en";
+    current = LANGUAGES[data.targetLang] ? data.targetLang : fallback;
     input.value = LANGUAGES[current];
     icon.checked = data.showIcon;
     document.documentElement.dataset.theme = data.theme;
