@@ -36,3 +36,30 @@ test('an update keeps English for someone who never picked a language', () => {
   assert.deepEqual(install('update', { targetLang: 'de' }), []);
   assert.deepEqual(install('install', {}), []);
 });
+
+const LOCALES = new URL('../_locales/', import.meta.url);
+const messages = (locale) => JSON.parse(source(`_locales/${locale}/messages.json`));
+const placeholders = (text) => (text.match(/\$\d/g) || []).sort().join();
+
+test('every message the code asks for exists in English', () => {
+  const en = messages('en');
+  const code = ['content.js', 'popup.html', 'popup.js', 'vocab.html', 'vocab.js', 'background.js', 'manifest.json']
+    .map(source).join('\n');
+  const used = [...code.matchAll(/(?:\bt\(|getMessage\(|data-i18n(?:-[a-z]+)?=)["'](\w+)["']|__MSG_(\w+)__/g)]
+    .map((m) => m[1] || m[2]);
+  assert.ok(used.length, 'no messages used');
+  assert.deepEqual(used.filter((key) => !en[key]), []);
+});
+
+test('every language has the same messages and placeholders as English', () => {
+  const en = messages('en');
+  for (const locale of fs.readdirSync(LOCALES)) {
+    const other = messages(locale);
+    assert.deepEqual(Object.keys(other).sort(), Object.keys(en).sort(), locale);
+    for (const key of Object.keys(en)) {
+      assert.ok(other[key].message.trim(), `${locale} ${key} is empty`);
+      assert.equal(placeholders(other[key].message), placeholders(en[key].message), `${locale} ${key}`);
+    }
+    assert.ok([...other.extDescription.message].length <= 132, `${locale} description is over 132 characters`);
+  }
+});

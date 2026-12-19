@@ -7,7 +7,7 @@ import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const OUT = path.resolve(import.meta.dirname, 'build');
-const FILES = ['background.js', 'content.js', 'languages.js', 'popup.html', 'popup.js', 'vocab.html', 'vocab.js', 'icons'];
+const FILES = ['background.js', 'content.js', 'languages.js', 'i18n.js', '_locales', 'popup.html', 'popup.js', 'vocab.html', 'vocab.js', 'icons'];
 
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
 manifest.background = { scripts: ['background.js'] };

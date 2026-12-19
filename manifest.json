@@ -2,7 +2,8 @@
   "manifest_version": 3,
   "name": "Swift Translate",
   "version": "1.3.3",
-  "description": "Select text on any page to translate it instantly, with meanings, examples, voice, 80+ languages and a saved-words list.",
+  "description": "__MSG_extDescription__",
+  "default_locale": "en",
   "permissions": [
     "contextMenus",
     "storage"
@@ -16,7 +17,7 @@
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["languages.js", "content.js"]
+      "js": ["languages.js", "i18n.js", "content.js"]
     }
   ],
   "action": {

@@ -7,7 +7,7 @@ chrome.runtime.onInstalled.addListener(({ reason }) => {
   }
   chrome.contextMenus.create({
     id: "translate-selection",
-    title: "Translate Selection",
+    title: chrome.i18n.getMessage("menuTranslate"),
     contexts: ["selection"]
   });
 });
