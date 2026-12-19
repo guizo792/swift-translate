@@ -125,6 +125,12 @@ try {
   await page.locator('#rev-btn').click();
   await page.locator('#res', { hasNotText: '...' }).waitFor({ timeout: 15000 });
   await noEnglish(page, 'refused lookup');
+
+  // The tab keeps the old script when the extension updates: the picker must still open
+  await worker.evaluate(() => setTimeout(() => chrome.runtime.reload(), 50));
+  await page.waitForTimeout(1500);
+  await page.locator('#sl .lang-btn').click();
+  expect((await page.locator('.lang-panel').count()) === 1, 'language panel does not open after an extension reload');
 } finally {
   await close();
   if (pseudo) fs.rmSync(root, { recursive: true, force: true });

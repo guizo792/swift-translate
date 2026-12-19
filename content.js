@@ -187,11 +187,19 @@ function createLanguagePicker(shadow, id, { includeAuto }) {
   button.append(label);
   root.append(button);
 
+  // Looked up now: once the extension updates, a popup still open on the page can no longer call chrome.i18n
+  const ui = chrome.i18n.getUILanguage();
+  const text = {
+    search: t("searchLanguages"),
+    none: t("noLanguageFound"),
+    recent: t("recent"),
+    all: t("allLanguages"),
+  };
   const entries = Object.entries(LANGUAGES)
     .filter(([code]) => includeAuto || code !== "auto")
-    .map(([code]) => [code, code === "auto" ? t("detectLanguage") : languageName(code, chrome.i18n.getUILanguage())]);
+    .map(([code]) => [code, code === "auto" ? t("detectLanguage") : languageName(code, ui)]);
   // By the names shown, with "Detect Language" kept first
-  const collator = new Intl.Collator(chrome.i18n.getUILanguage());
+  const collator = new Intl.Collator(ui);
   entries.sort((a, b) => (b[0] === "auto") - (a[0] === "auto") || collator.compare(a[1], b[1]));
   let value = includeAuto ? "auto" : "en";
   const show = () => {
@@ -220,12 +228,12 @@ function createLanguagePicker(shadow, id, { includeAuto }) {
     shadow.querySelectorAll(".lang-panel").forEach((p) => p.remove());
     panel = document.createElement("div");
     panel.className = "lang-panel";
-    panel.lang = chrome.i18n.getUILanguage();
+    panel.lang = ui;
     const input = document.createElement("input");
     input.className = "lang-search";
     input.type = "text";
-    input.placeholder = t("searchLanguages");
-    input.setAttribute("aria-label", t("searchLanguages"));
+    input.placeholder = text.search;
+    input.setAttribute("aria-label", text.search);
     input.autocomplete = "off";
     input.spellcheck = false;
     const list = document.createElement("ul");
@@ -301,15 +309,15 @@ function createLanguagePicker(shadow, id, { includeAuto }) {
           .filter(([rank]) => rank >= 0)
           .sort((a, b) => a[0] - b[0]) // a stable sort: equal matches stay in alphabetical order
           .forEach(([, entry]) => addOption(entry));
-        if (!options.length) add("li", "lang-empty", t("noLanguageFound"));
+        if (!options.length) add("li", "lang-empty", text.none);
         setActive(0);
         return;
       }
       const recents = recent.map((code) => entries.find(([c]) => c === code)).filter(Boolean);
       if (recents.length) {
-        add("li", "lang-heading", t("recent")).setAttribute("role", "presentation");
+        add("li", "lang-heading", text.recent).setAttribute("role", "presentation");
         recents.forEach(addOption);
-        add("li", "lang-heading", t("allLanguages")).setAttribute("role", "presentation");
+        add("li", "lang-heading", text.all).setAttribute("role", "presentation");
       }
       entries.forEach(addOption);
       setActive(Math.max(0, options.findIndex((li) => li.dataset.value === value)));

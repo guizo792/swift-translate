@@ -14,7 +14,7 @@ test('defaultTarget', () => {
 });
 
 // Runs background.js against a stub browser, fires onInstalled, and returns what it wrote to storage.sync
-function install(reason, stored) {
+function install(reason, stored, previousVersion) {
   const writes = [];
   let onInstalled;
   const chrome = {
@@ -27,13 +27,16 @@ function install(reason, stored) {
     } },
   };
   vm.runInNewContext(source('background.js'), { chrome });
-  onInstalled({ reason });
+  onInstalled({ reason, previousVersion });
   return writes;
 }
 
 test('an update keeps English for someone who never picked a language', () => {
-  assert.deepEqual(install('update', {}), [{ targetLang: 'en' }]);
-  assert.deepEqual(install('update', { targetLang: 'de' }), []);
+  assert.deepEqual(install('update', {}, '1.3.3'), [{ targetLang: 'en' }]);
+  assert.deepEqual(install('update', { targetLang: 'de' }, '1.3.3'), []);
+  // From 1.4.0 on, no stored language means "follow the browser", and later updates leave it so
+  assert.deepEqual(install('update', {}, '1.4.0'), []);
+  assert.deepEqual(install('update', {}, '1.10.0'), []);
   assert.deepEqual(install('install', {}), []);
 });
 
