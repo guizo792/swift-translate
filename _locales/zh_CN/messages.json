@@ -1,0 +1,95 @@
+{
+  "extDescription": {
+    "message": "在任意网页上选中文字即可翻译，提供释义、例句、朗读，支持 80 多种语言，还可收藏生词。"
+  },
+  "menuTranslate": {
+    "message": "翻译所选内容"
+  },
+  "translate": {
+    "message": "翻译"
+  },
+  "tagline": {
+    "message": "选中、翻译、聆听。"
+  },
+  "translateInto": {
+    "message": "翻译成"
+  },
+  "searchLanguages": {
+    "message": "搜索语言"
+  },
+  "noLanguageFound": {
+    "message": "未找到语言"
+  },
+  "recent": {
+    "message": "最近使用"
+  },
+  "allLanguages": {
+    "message": "所有语言"
+  },
+  "detectLanguage": {
+    "message": "检测语言"
+  },
+  "selectionIcon": {
+    "message": "划词图标"
+  },
+  "selectionIconHint": {
+    "message": "关闭后：右键点击所选内容，然后选择“翻译所选内容”"
+  },
+  "editText": {
+    "message": "编辑原文"
+  },
+  "speak": {
+    "message": "朗读"
+  },
+  "copy": {
+    "message": "复制"
+  },
+  "saveWord": {
+    "message": "加入生词本"
+  },
+  "removeWord": {
+    "message": "从生词本移除"
+  },
+  "seeDictionary": {
+    "message": "查看词典"
+  },
+  "hideDictionary": {
+    "message": "收起词典"
+  },
+  "similarWords": {
+    "message": "近义词：$1"
+  },
+  "rateLimited": {
+    "message": "Google 当前限制了请求次数，请约 30 秒后重试。"
+  },
+  "translateFailed": {
+    "message": "翻译失败，请重试。"
+  },
+  "onDevice": {
+    "message": "已在本设备上翻译（Google 暂时无法使用）"
+  },
+  "voiceFailed": {
+    "message": "Google 语音失败（$1），改用本设备的语音。"
+  },
+  "savedWords": {
+    "message": "生词本"
+  },
+  "savedCount": {
+    "message": "已收藏 $1 个"
+  },
+  "searchSaved": {
+    "message": "搜索单词和译文"
+  },
+  "exportCsv": {
+    "message": "导出 CSV"
+  },
+  "remove": {
+    "message": "删除"
+  },
+  "noMatches": {
+    "message": "没有匹配的生词。"
+  },
+  "nothingSaved": {
+    "message": "还没有收藏内容。在任意网页上选中单词并翻译，然后点击星标。"
+  }
+}

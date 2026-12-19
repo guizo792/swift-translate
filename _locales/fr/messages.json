@@ -1,0 +1,95 @@
+{
+  "extDescription": {
+    "message": "Sélectionnez du texte sur une page pour le traduire : sens, exemples, voix, plus de 80 langues et liste de mots."
+  },
+  "menuTranslate": {
+    "message": "Traduire la sélection"
+  },
+  "translate": {
+    "message": "Traduire"
+  },
+  "tagline": {
+    "message": "Sélectionnez. Traduisez. Écoutez."
+  },
+  "translateInto": {
+    "message": "Traduire en"
+  },
+  "searchLanguages": {
+    "message": "Rechercher une langue"
+  },
+  "noLanguageFound": {
+    "message": "Aucune langue trouvée"
+  },
+  "recent": {
+    "message": "Récentes"
+  },
+  "allLanguages": {
+    "message": "Toutes les langues"
+  },
+  "detectLanguage": {
+    "message": "Détecter la langue"
+  },
+  "selectionIcon": {
+    "message": "Icône de sélection"
+  },
+  "selectionIconHint": {
+    "message": "Désactivée : faites un clic droit sur la sélection, puis « Traduire la sélection »"
+  },
+  "editText": {
+    "message": "Modifier le texte"
+  },
+  "speak": {
+    "message": "Écouter"
+  },
+  "copy": {
+    "message": "Copier"
+  },
+  "saveWord": {
+    "message": "Ajouter au vocabulaire"
+  },
+  "removeWord": {
+    "message": "Retirer du vocabulaire"
+  },
+  "seeDictionary": {
+    "message": "Voir le dictionnaire"
+  },
+  "hideDictionary": {
+    "message": "Masquer le dictionnaire"
+  },
+  "similarWords": {
+    "message": "Synonymes : $1"
+  },
+  "rateLimited": {
+    "message": "Google limite les requêtes pour le moment. Réessayez dans environ 30 secondes."
+  },
+  "translateFailed": {
+    "message": "La traduction a échoué. Veuillez réessayer."
+  },
+  "onDevice": {
+    "message": "Traduit sur cet appareil (Google était indisponible)"
+  },
+  "voiceFailed": {
+    "message": "La voix de Google a échoué ($1). Utilisation de la voix de cet appareil."
+  },
+  "savedWords": {
+    "message": "Mots enregistrés"
+  },
+  "savedCount": {
+    "message": "Enregistrés : $1"
+  },
+  "searchSaved": {
+    "message": "Rechercher des mots et des traductions"
+  },
+  "exportCsv": {
+    "message": "Exporter en CSV"
+  },
+  "remove": {
+    "message": "Supprimer"
+  },
+  "noMatches": {
+    "message": "Aucun mot enregistré ne correspond à votre recherche."
+  },
+  "nothingSaved": {
+    "message": "Rien d’enregistré pour l’instant. Sélectionnez un mot sur une page, traduisez-le, puis cliquez sur l’étoile."
+  }
+}

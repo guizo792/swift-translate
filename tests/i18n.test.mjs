@@ -74,3 +74,7 @@ test('languageName and foldName', () => {
   assert.equal(foldName('ドイツ語'), 'ドイツ語'); // only Latin accents are dropped
   assert.notEqual(languageName('zh-CN', 'ja'), languageName('zh-TW', 'ja'));
 });
+
+test('French, Spanish, Chinese and Japanese are there', () => {
+  for (const locale of ['fr', 'es', 'zh_CN', 'ja']) assert.ok(messages(locale).extDescription.message, locale);
+});

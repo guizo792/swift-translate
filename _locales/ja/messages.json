@@ -1,0 +1,95 @@
+{
+  "extDescription": {
+    "message": "ウェブページの文章を選択してすぐ翻訳。語義、例文、音声、80以上の言語、単語帳に対応。"
+  },
+  "menuTranslate": {
+    "message": "選択範囲を翻訳"
+  },
+  "translate": {
+    "message": "翻訳"
+  },
+  "tagline": {
+    "message": "選択して、翻訳して、聞く。"
+  },
+  "translateInto": {
+    "message": "翻訳先の言語"
+  },
+  "searchLanguages": {
+    "message": "言語を検索"
+  },
+  "noLanguageFound": {
+    "message": "該当する言語がありません"
+  },
+  "recent": {
+    "message": "最近使った言語"
+  },
+  "allLanguages": {
+    "message": "すべての言語"
+  },
+  "detectLanguage": {
+    "message": "言語を検出"
+  },
+  "selectionIcon": {
+    "message": "選択アイコン"
+  },
+  "selectionIconHint": {
+    "message": "オフの場合は、選択範囲を右クリックして「選択範囲を翻訳」を選びます"
+  },
+  "editText": {
+    "message": "原文を編集"
+  },
+  "speak": {
+    "message": "読み上げ"
+  },
+  "copy": {
+    "message": "コピー"
+  },
+  "saveWord": {
+    "message": "単語帳に保存"
+  },
+  "removeWord": {
+    "message": "単語帳から削除"
+  },
+  "seeDictionary": {
+    "message": "辞書を表示"
+  },
+  "hideDictionary": {
+    "message": "辞書を隠す"
+  },
+  "similarWords": {
+    "message": "類義語: $1"
+  },
+  "rateLimited": {
+    "message": "Google がリクエストを制限しています。約30秒後にもう一度お試しください。"
+  },
+  "translateFailed": {
+    "message": "翻訳できませんでした。もう一度お試しください。"
+  },
+  "onDevice": {
+    "message": "この端末で翻訳しました（Google を利用できませんでした）"
+  },
+  "voiceFailed": {
+    "message": "Google の音声が利用できません（$1）。この端末の音声を使います。"
+  },
+  "savedWords": {
+    "message": "単語帳"
+  },
+  "savedCount": {
+    "message": "保存済み: $1件"
+  },
+  "searchSaved": {
+    "message": "単語と訳を検索"
+  },
+  "exportCsv": {
+    "message": "CSV を書き出す"
+  },
+  "remove": {
+    "message": "削除"
+  },
+  "noMatches": {
+    "message": "検索に一致する単語はありません。"
+  },
+  "nothingSaved": {
+    "message": "まだ何も保存されていません。ウェブページの単語を選択して翻訳し、星をクリックしてください。"
+  }
+}
