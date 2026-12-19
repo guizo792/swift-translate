@@ -189,7 +189,10 @@ function createLanguagePicker(shadow, id, { includeAuto }) {
 
   const entries = Object.entries(LANGUAGES)
     .filter(([code]) => includeAuto || code !== "auto")
-    .map(([code, name]) => [code, code === "auto" ? t("detectLanguage") : name]);
+    .map(([code]) => [code, code === "auto" ? t("detectLanguage") : languageName(code, chrome.i18n.getUILanguage())]);
+  // By the names shown, with "Detect Language" kept first
+  const collator = new Intl.Collator(chrome.i18n.getUILanguage());
+  entries.sort((a, b) => (b[0] === "auto") - (a[0] === "auto") || collator.compare(a[1], b[1]));
   let value = includeAuto ? "auto" : "en";
   const show = () => {
     label.textContent = entries.find(([code]) => code === value)?.[1] ?? value;
@@ -283,12 +286,18 @@ function createLanguagePicker(shadow, id, { includeAuto }) {
     };
 
     const draw = () => {
-      const query = input.value.trim().toLowerCase();
+      const query = foldName(input.value.trim());
       list.replaceChildren();
       options = [];
       if (query) {
         entries
-          .map((entry) => [matchRank(entry[1], entry[0], query), entry])
+          // The name shown or the English one, whichever matches better
+          .map((entry) => {
+            const ranks = [entry[1], LANGUAGES[entry[0]]]
+              .map((name) => matchRank(foldName(name), entry[0], query))
+              .filter((rank) => rank >= 0);
+            return [ranks.length ? Math.min(...ranks) : -1, entry];
+          })
           .filter(([rank]) => rank >= 0)
           .sort((a, b) => a[0] - b[0]) // a stable sort: equal matches stay in alphabetical order
           .forEach(([, entry]) => addOption(entry));

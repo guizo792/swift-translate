@@ -53,6 +53,14 @@ async function noEnglish(page, surface) {
   }
 }
 const expect = (ok, what) => { if (!ok) problems.push(what); };
+const SEARCHES = lang === 'fr' ? [['german', 'Allemand'], ['allemand', 'Allemand'], ['francais', 'Français']] : [];
+async function searches(page, input, options, where) {
+  for (const [typed, want] of SEARCHES) {
+    await page.fill(input, typed);
+    const got = await page.locator(options).first().textContent();
+    expect(got === want, `${where}: typing "${typed}" gave "${got}", not "${want}"`);
+  }
+}
 
 const stub = (status) => worker.evaluate((status) => {
   globalThis.fetch = async () => ({
@@ -74,6 +82,7 @@ try {
   await page.goto(ext('popup.html'));
   await noEnglish(page, 'toolbar popup');
   await page.screenshot({ path: path.join(shots, 'popup.png') });
+  await searches(page, '#lang', '#list li', 'toolbar popup');
   await page.fill('#lang', 'zzzz');
   await noEnglish(page, 'toolbar popup, no match');
 
@@ -107,6 +116,7 @@ try {
   await noEnglish(page, 'language panel');
   expect((await page.locator('.lang-panel').getAttribute('lang')) === ui, `language panel lang is not ${ui}`);
   await page.screenshot({ path: path.join(shots, 'picker.png') });
+  await searches(page, '.lang-search', '.lang-option', 'language panel');
   await page.fill('.lang-search', 'zzzz');
   await noEnglish(page, 'language panel, no match');
   await page.keyboard.press('Escape');

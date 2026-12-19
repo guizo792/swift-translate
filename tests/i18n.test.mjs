@@ -63,3 +63,14 @@ test('every language has the same messages and placeholders as English', () => {
     assert.ok([...other.extDescription.message].length <= 132, `${locale} description is over 132 characters`);
   }
 });
+
+test('languageName and foldName', () => {
+  const { languageName, foldName, LANGUAGES } = load('languageName, foldName, LANGUAGES');
+  for (const code of Object.keys(LANGUAGES).filter((c) => c !== 'auto'))
+    assert.equal(languageName(code, 'en'), LANGUAGES[code]); // English is unchanged
+  assert.equal(foldName(languageName('de', 'fr')), 'allemand');
+  assert.equal(foldName('Français'), 'francais');
+  assert.equal(foldName('Español'), 'espanol');
+  assert.equal(foldName('ドイツ語'), 'ドイツ語'); // only Latin accents are dropped
+  assert.notEqual(languageName('zh-CN', 'ja'), languageName('zh-TW', 'ja'));
+});
