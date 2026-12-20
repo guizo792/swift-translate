@@ -91,3 +91,11 @@ test('Arabic is there, reads right to left, and can be searched without hamza or
   assert.equal(messages('ar').textDirection.message, 'rtl');
   for (const locale of ['en', 'fr', 'es', 'zh_CN', 'ja']) assert.equal(messages(locale).textDirection.message, 'ltr', locale);
 });
+
+test('Arabic names are found without their "the"', () => {
+  const { searchNames } = load('searchNames');
+  const names = (shown, english) => [...searchNames(shown, english)];
+  assert.ok(names('الفرنسية', 'French').some((n) => n.startsWith('فر')));
+  assert.ok(names('الفرنسية', 'French').some((n) => n.startsWith('الفر')));
+  assert.deepEqual(names('Français', 'French'), ['francais', 'french']);
+});

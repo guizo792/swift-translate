@@ -55,7 +55,7 @@ async function noEnglish(page, surface) {
 const expect = (ok, what) => { if (!ok) problems.push(what); };
 const SEARCHES = {
   fr: [['german', 'Allemand'], ['allemand', 'Allemand'], ['francais', 'Français']],
-  ar: [['german', 'الألمانية'], ['الالمانية', 'الألمانية']],
+  ar: [['german', 'الألمانية'], ['الالمانية', 'الألمانية'], ['فر', 'الفرنسية']],
 }[lang] || [];
 // The layout follows the interface language, never the page it is on
 const direction = lang === 'ar' ? 'rtl' : 'ltr';

@@ -304,8 +304,8 @@ function createLanguagePicker(shadow, id, { includeAuto }) {
         entries
           // The name shown or the English one, whichever matches better
           .map((entry) => {
-            const ranks = [entry[1], LANGUAGES[entry[0]]]
-              .map((name) => matchRank(foldName(name), entry[0], query))
+            const ranks = searchNames(entry[1], LANGUAGES[entry[0]])
+              .map((name) => matchRank(name, entry[0], query))
               .filter((rank) => rank >= 0);
             return [ranks.length ? Math.min(...ranks) : -1, entry];
           })
