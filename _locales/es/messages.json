@@ -1,0 +1,95 @@
+{
+  "extDescription": {
+    "message": "Selecciona texto en cualquier página y tradúcelo: significados, ejemplos, voz, más de 80 idiomas y lista de palabras."
+  },
+  "menuTranslate": {
+    "message": "Traducir selección"
+  },
+  "translate": {
+    "message": "Traducir"
+  },
+  "tagline": {
+    "message": "Selecciona. Traduce. Escucha."
+  },
+  "translateInto": {
+    "message": "Traducir a"
+  },
+  "searchLanguages": {
+    "message": "Buscar idiomas"
+  },
+  "noLanguageFound": {
+    "message": "No se encontró ningún idioma"
+  },
+  "recent": {
+    "message": "Recientes"
+  },
+  "allLanguages": {
+    "message": "Todos los idiomas"
+  },
+  "detectLanguage": {
+    "message": "Detectar idioma"
+  },
+  "selectionIcon": {
+    "message": "Icono de selección"
+  },
+  "selectionIconHint": {
+    "message": "Desactivado: haz clic derecho en la selección y elige «Traducir selección»"
+  },
+  "editText": {
+    "message": "Editar texto"
+  },
+  "speak": {
+    "message": "Escuchar"
+  },
+  "copy": {
+    "message": "Copiar"
+  },
+  "saveWord": {
+    "message": "Guardar en el vocabulario"
+  },
+  "removeWord": {
+    "message": "Quitar del vocabulario"
+  },
+  "seeDictionary": {
+    "message": "Ver diccionario"
+  },
+  "hideDictionary": {
+    "message": "Ocultar diccionario"
+  },
+  "similarWords": {
+    "message": "Similares: $1"
+  },
+  "rateLimited": {
+    "message": "Google está limitando las solicitudes. Vuelve a intentarlo en unos 30 segundos."
+  },
+  "translateFailed": {
+    "message": "No se pudo traducir. Inténtalo de nuevo."
+  },
+  "onDevice": {
+    "message": "Traducido en este dispositivo (Google no estaba disponible)"
+  },
+  "voiceFailed": {
+    "message": "Falló la voz de Google ($1). Se usa la voz de este dispositivo."
+  },
+  "savedWords": {
+    "message": "Palabras guardadas"
+  },
+  "savedCount": {
+    "message": "Guardadas: $1"
+  },
+  "searchSaved": {
+    "message": "Buscar palabras y traducciones"
+  },
+  "exportCsv": {
+    "message": "Exportar CSV"
+  },
+  "remove": {
+    "message": "Eliminar"
+  },
+  "noMatches": {
+    "message": "Ninguna palabra guardada coincide con tu búsqueda."
+  },
+  "nothingSaved": {
+    "message": "Aún no hay nada guardado. Selecciona una palabra en cualquier página, tradúcela y haz clic en la estrella."
+  }
+}

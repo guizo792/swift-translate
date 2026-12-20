@@ -1,0 +1,95 @@
+{
+  "extDescription": {
+    "message": "Select text on any page to translate it instantly, with meanings, examples, voice, 80+ languages and a saved-words list."
+  },
+  "menuTranslate": {
+    "message": "Translate Selection"
+  },
+  "translate": {
+    "message": "Translate"
+  },
+  "tagline": {
+    "message": "Select. Translate. Listen."
+  },
+  "translateInto": {
+    "message": "Translate into"
+  },
+  "searchLanguages": {
+    "message": "Search languages"
+  },
+  "noLanguageFound": {
+    "message": "No language found"
+  },
+  "recent": {
+    "message": "Recent"
+  },
+  "allLanguages": {
+    "message": "All languages"
+  },
+  "detectLanguage": {
+    "message": "Detect Language"
+  },
+  "selectionIcon": {
+    "message": "Selection icon"
+  },
+  "selectionIconHint": {
+    "message": "Off: right-click a selection and choose Translate Selection"
+  },
+  "editText": {
+    "message": "Edit text"
+  },
+  "speak": {
+    "message": "Speak"
+  },
+  "copy": {
+    "message": "Copy"
+  },
+  "saveWord": {
+    "message": "Save to vocabulary"
+  },
+  "removeWord": {
+    "message": "Remove from vocabulary"
+  },
+  "seeDictionary": {
+    "message": "See dictionary"
+  },
+  "hideDictionary": {
+    "message": "Hide dictionary"
+  },
+  "similarWords": {
+    "message": "Similar: $1"
+  },
+  "rateLimited": {
+    "message": "Google is limiting requests right now. Try again in about 30 seconds."
+  },
+  "translateFailed": {
+    "message": "Translation failed. Please try again."
+  },
+  "onDevice": {
+    "message": "Translated on this device (Google was unavailable)"
+  },
+  "voiceFailed": {
+    "message": "Google voice failed ($1). Using this device's voice."
+  },
+  "savedWords": {
+    "message": "Saved words"
+  },
+  "savedCount": {
+    "message": "$1 saved"
+  },
+  "searchSaved": {
+    "message": "Search words and translations"
+  },
+  "exportCsv": {
+    "message": "Export CSV"
+  },
+  "remove": {
+    "message": "Remove"
+  },
+  "noMatches": {
+    "message": "No saved words match your search."
+  },
+  "nothingSaved": {
+    "message": "Nothing saved yet. Select a word on any page, translate it, and click the star."
+  }
+}

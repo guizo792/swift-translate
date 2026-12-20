@@ -72,3 +72,28 @@ const LANGUAGES = {
   uz: "Uzbek",
   vi: "Vietnamese",
 };
+
+// The language to translate into for someone who has not picked one: the browser's, if we list it
+function defaultTarget(uiLanguage) {
+  const [base, region] = String(uiLanguage).split("-");
+  if (base === "zh") return region === "TW" || region === "HK" ? "zh-TW" : "zh-CN";
+  const code = { nb: "no", iw: "he" }[base] || base;
+  return code !== "auto" && Object.hasOwn(LANGUAGES, code) ? code : "en";
+}
+
+// A language's name in the interface language. English keeps the names listed above.
+function languageName(code, ui) {
+  if (ui.startsWith("en")) return LANGUAGES[code];
+  try {
+    const tag = { "zh-CN": "zh-Hans", "zh-TW": "zh-Hant" }[code] || code;
+    const name = new Intl.DisplayNames([ui], { type: "language", fallback: "none" }).of(tag);
+    return name ? name.charAt(0).toLocaleUpperCase(ui) + name.slice(1) : LANGUAGES[code];
+  } catch {
+    return LANGUAGES[code];
+  }
+}
+
+// For searching: lower case and without Latin accents, so "francais" finds "Français"
+function foldName(text) {
+  return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC");
+}

@@ -4,7 +4,9 @@ const countEl = document.getElementById("count");
 const searchEl = document.getElementById("search");
 let vocab = [];
 
-const names = new Intl.DisplayNames(["en"], { type: "language" });
+localizePage();
+const ui = chrome.i18n.getUILanguage();
+const names = new Intl.DisplayNames([ui], { type: "language" });
 const langName = (code) => {
   try {
     return names.of(code);
@@ -26,7 +28,7 @@ function render() {
     .filter((v) => [v.text, v.translation].join(" ").toLowerCase().includes(query))
     .sort((a, b) => b.savedAt - a.savedAt);
 
-  countEl.textContent = `${vocab.length} saved`;
+  countEl.textContent = t("savedCount", String(vocab.length));
   listEl.replaceChildren(
     ...shown.map((v) => {
       const card = el("div", "card");
@@ -34,9 +36,9 @@ function render() {
       main.append(el("div", "word", v.text), el("div", "translation", v.translation));
       if (v.context) main.append(el("div", "context", `"${v.context}"`));
       const pair = v.sl && v.sl !== "auto" ? `${langName(v.sl)} → ${langName(v.tl)}` : langName(v.tl);
-      main.append(el("div", "meta", `${pair} · ${new Date(v.savedAt).toLocaleDateString()}`));
+      main.append(el("div", "meta", `${pair} · ${new Date(v.savedAt).toLocaleDateString(ui)}`));
 
-      const remove = el("button", "remove", "Remove");
+      const remove = el("button", "remove", t("remove"));
       remove.onclick = () => {
         vocab = vocab.filter((x) => x.id !== v.id);
         chrome.storage.local.set({ vocab });
@@ -48,8 +50,8 @@ function render() {
 
   emptyEl.hidden = shown.length > 0;
   emptyEl.textContent = vocab.length
-    ? "No saved words match your search."
-    : "Nothing saved yet. Select a word on any page, translate it, and click the star.";
+    ? t("noMatches")
+    : t("nothingSaved");
 }
 
 function exportCsv() {

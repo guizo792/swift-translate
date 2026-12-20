@@ -31,7 +31,7 @@ function startTranslation(text) {
   chrome.storage.sync.get(
     {
       sourceLang: "auto",
-      targetLang: "en",
+      targetLang: defaultTarget(chrome.i18n.getUILanguage()),
       recentLangs: [],
       theme: window.matchMedia("(prefers-color-scheme: dark)").matches
         ? "dark"
@@ -94,9 +94,10 @@ function buildSelectionIcon(text, cursor, dark) {
       button:hover { background: ${dark ? "#3c4043" : "#f1f3f4"}; }
       svg { width: 18px; height: 18px; fill: ${dark ? "#8ab4f8" : "#1a73e8"}; }
     </style>
-    <button title="Translate"><svg viewBox="0 0 24 24"><path d="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/></svg></button>
+    <button><svg viewBox="0 0 24 24"><path d="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/></svg></button>
   `;
   const btn = shadow.querySelector("button");
+  btn.title = t("translate");
   // Keep the text selected when the icon is pressed
   btn.addEventListener("mousedown", (e) => e.preventDefault());
   btn.addEventListener("click", () => startTranslation(text));
@@ -186,10 +187,23 @@ function createLanguagePicker(shadow, id, { includeAuto }) {
   button.append(label);
   root.append(button);
 
-  const entries = Object.entries(LANGUAGES).filter(([code]) => includeAuto || code !== "auto");
+  // Looked up now: once the extension updates, a popup still open on the page can no longer call chrome.i18n
+  const ui = chrome.i18n.getUILanguage();
+  const text = {
+    search: t("searchLanguages"),
+    none: t("noLanguageFound"),
+    recent: t("recent"),
+    all: t("allLanguages"),
+  };
+  const entries = Object.entries(LANGUAGES)
+    .filter(([code]) => includeAuto || code !== "auto")
+    .map(([code]) => [code, code === "auto" ? t("detectLanguage") : languageName(code, ui)]);
+  // By the names shown, with "Detect Language" kept first
+  const collator = new Intl.Collator(ui);
+  entries.sort((a, b) => (b[0] === "auto") - (a[0] === "auto") || collator.compare(a[1], b[1]));
   let value = includeAuto ? "auto" : "en";
   const show = () => {
-    label.textContent = LANGUAGES[value] ?? value;
+    label.textContent = entries.find(([code]) => code === value)?.[1] ?? value;
     root.dataset.value = value;
   };
   Object.defineProperty(root, "value", {
@@ -214,11 +228,12 @@ function createLanguagePicker(shadow, id, { includeAuto }) {
     shadow.querySelectorAll(".lang-panel").forEach((p) => p.remove());
     panel = document.createElement("div");
     panel.className = "lang-panel";
+    panel.lang = ui;
     const input = document.createElement("input");
     input.className = "lang-search";
     input.type = "text";
-    input.placeholder = "Search languages";
-    input.setAttribute("aria-label", "Search languages");
+    input.placeholder = text.search;
+    input.setAttribute("aria-label", text.search);
     input.autocomplete = "off";
     input.spellcheck = false;
     const list = document.createElement("ul");
@@ -279,24 +294,30 @@ function createLanguagePicker(shadow, id, { includeAuto }) {
     };
 
     const draw = () => {
-      const query = input.value.trim().toLowerCase();
+      const query = foldName(input.value.trim());
       list.replaceChildren();
       options = [];
       if (query) {
         entries
-          .map((entry) => [matchRank(entry[1], entry[0], query), entry])
+          // The name shown or the English one, whichever matches better
+          .map((entry) => {
+            const ranks = [entry[1], LANGUAGES[entry[0]]]
+              .map((name) => matchRank(foldName(name), entry[0], query))
+              .filter((rank) => rank >= 0);
+            return [ranks.length ? Math.min(...ranks) : -1, entry];
+          })
           .filter(([rank]) => rank >= 0)
           .sort((a, b) => a[0] - b[0]) // a stable sort: equal matches stay in alphabetical order
           .forEach(([, entry]) => addOption(entry));
-        if (!options.length) add("li", "lang-empty", "No language found");
+        if (!options.length) add("li", "lang-empty", text.none);
         setActive(0);
         return;
       }
       const recents = recent.map((code) => entries.find(([c]) => c === code)).filter(Boolean);
       if (recents.length) {
-        add("li", "lang-heading", "Recent").setAttribute("role", "presentation");
+        add("li", "lang-heading", text.recent).setAttribute("role", "presentation");
         recents.forEach(addOption);
-        add("li", "lang-heading", "All languages").setAttribute("role", "presentation");
+        add("li", "lang-heading", text.all).setAttribute("role", "presentation");
       }
       entries.forEach(addOption);
       setActive(Math.max(0, options.findIndex((li) => li.dataset.value === value)));
@@ -363,6 +384,7 @@ function showOverlay(originalText, initialSl, initialTl, coords, context = "") {
   const shadow = overlayHost.attachShadow({ mode: "open" });
   const container = document.createElement("div");
   container.className = "gt-box";
+  container.lang = chrome.i18n.getUILanguage();
 
   const style = document.createElement("style");
   const updateStyles = () => {
@@ -468,15 +490,20 @@ function showOverlay(originalText, initialSl, initialTl, coords, context = "") {
         <button id="theme-btn" class="icon-btn">${isDark ? iconSun : iconMoon}</button>
       </div>
       <div class="gt-body">
-        <div class="src-row"><div id="src" class="src" dir="auto" title="Edit text"></div><button id="src-edit" class="src-edit" title="Edit text">${iconPencil}</button></div>
+        <div class="src-row"><div id="src" class="src" dir="auto"></div><button id="src-edit" class="src-edit">${iconPencil}</button></div>
         <div id="res" dir="auto">...</div><div id="extra"></div>
       </div>
       <div class="gt-footer">
-        <button id="spk" class="icon-btn" title="Speak">${iconVol}</button>
-        <button id="star" class="icon-btn" title="Save to vocabulary">${iconStar}</button>
-        <button id="cpy" class="icon-btn" title="Copy">${iconCpy}</button>
+        <button id="spk" class="icon-btn">${iconVol}</button>
+        <button id="star" class="icon-btn">${iconStar}</button>
+        <button id="cpy" class="icon-btn">${iconCpy}</button>
       </div>
     `;
+    for (const [id, title] of [["src", t("editText")], ["src-edit", t("editText")], ["spk", t("speak")], ["cpy", t("copy")]]) {
+      container.querySelector(`#${id}`).title = title;
+    }
+    // The page's own text, not the interface's: it takes the page's language
+    container.querySelector("#src").lang = document.documentElement.lang;
     // The language pickers replace these placeholders. A panel left open from before a rebuild goes too.
     shadow.querySelectorAll(".lang-panel").forEach((p) => p.remove());
     container.querySelector("#sl").replaceWith(createLanguagePicker(shadow, "sl", { includeAuto: true }));
@@ -564,7 +591,7 @@ function showOverlay(originalText, initialSl, initialTl, coords, context = "") {
       // With "Detect Language" the old source is whatever Google detected (it still calls Hebrew "iw").
       const detected = lastDetected === "iw" ? "he" : lastDetected;
       slEl.value = tlEl.value;
-      tlEl.value = oldSl === "auto" ? (LANGUAGES[detected] ? detected : "en") : oldSl;
+      tlEl.value = oldSl === "auto" ? (LANGUAGES[detected] ? detected : defaultTarget(chrome.i18n.getUILanguage())) : oldSl;
       if (translation) setOriginalText(translation);
       chrome.storage.sync.set({
         sourceLang: slEl.value,
@@ -587,6 +614,7 @@ function showOverlay(originalText, initialSl, initialTl, coords, context = "") {
         sl: slEl.value,
         tl: tlEl.value,
         res: resEl.innerText,
+        resLang: resEl.lang,
         extra: Array.from(container.querySelector("#extra").childNodes),
       };
       isDark = !isDark;
@@ -596,6 +624,7 @@ function showOverlay(originalText, initialSl, initialTl, coords, context = "") {
       container.querySelector("#sl").value = state.sl;
       container.querySelector("#tl").value = state.tl;
       container.querySelector("#res").innerText = state.res;
+      container.querySelector("#res").lang = state.resLang;
       container.querySelector("#extra").append(...state.extra);
       container.onresult(); // The star was checked before the language was restored
     };
@@ -609,7 +638,7 @@ function showOverlay(originalText, initialSl, initialTl, coords, context = "") {
         const saved = vocab.some(isSame);
         starEl.classList.toggle("saved", saved);
         starEl.innerHTML = saved ? iconStarFilled : iconStar;
-        starEl.title = saved ? "Remove from vocabulary" : "Save to vocabulary";
+        starEl.title = saved ? t("removeWord") : t("saveWord");
       });
     };
     starEl.onclick = () => {
@@ -659,7 +688,7 @@ function showOverlay(originalText, initialSl, initialTl, coords, context = "") {
         // Say why, since the device voice may be missing or in the wrong language
         const extra = container.querySelector("#extra");
         extra.querySelector(".voice-note")?.remove();
-        extra.append(el("div", "note voice-note", `Google voice failed (${err.message}). Using this device's voice.`));
+        extra.append(el("div", "note voice-note", t("voiceFailed", err.message)));
         await speakWithBrowserVoice(lastResult, tlEl.value, isStale);
       }
     };
@@ -810,6 +839,7 @@ function requestTranslation(text, sl, tl, container) {
     lastResult = r.translated;
     lastDetected = r.detected || "";
     resEl().innerText = r.translated;
+    resEl().lang = tl;
     renderExtra(extraEl(), r);
     if (container.onresult) container.onresult();
   };
@@ -823,6 +853,7 @@ function requestTranslation(text, sl, tl, container) {
     return;
   }
   resEl().innerText = "...";
+  resEl().lang = tl;
   chrome.runtime.sendMessage(
     { action: "fetchTranslation", text, sl, tl },
     async (r) => {
@@ -840,13 +871,14 @@ function requestTranslation(text, sl, tl, container) {
       const offline = await translateOnDevice(text, sl, tl);
       if (id !== requestId) return;
       lastResult = offline || "";
+      resEl().lang = offline ? tl : chrome.i18n.getUILanguage();
       resEl().innerText =
         offline ||
         (r?.rateLimited
-          ? "Google is limiting requests right now. Try again in about 30 seconds."
-          : "Translation failed. Please try again.");
+          ? t("rateLimited")
+          : t("translateFailed"));
       if (offline) {
-        extraEl().append(el("div", "note", "Translated on this device (Google was unavailable)"));
+        extraEl().append(el("div", "note", t("onDevice")));
         if (container.onresult) container.onresult();
       }
     },
@@ -880,17 +912,17 @@ function renderExtra(extraEl, { romanized, dictionary }) {
       });
       dict.append(list);
     }
-    if (synonyms.length) dict.append(el("div", "synonyms", `Similar: ${synonyms.join(", ")}`));
+    if (synonyms.length) dict.append(el("div", "synonyms", t("similarWords", synonyms.join(", "))));
   });
 
   // Hidden until asked for: the dictionary is long, and would stretch the popup every time.
   dict.hidden = true;
-  const toggle = el("button", "dict-toggle", "See dictionary");
+  const toggle = el("button", "dict-toggle", t("seeDictionary"));
   toggle.type = "button";
   toggle.setAttribute("aria-expanded", "false");
   toggle.addEventListener("click", () => {
     dict.hidden = !dict.hidden;
-    toggle.textContent = dict.hidden ? "See dictionary" : "Hide dictionary";
+    toggle.textContent = dict.hidden ? t("seeDictionary") : t("hideDictionary");
     toggle.setAttribute("aria-expanded", String(!dict.hidden));
   });
   extraEl.append(toggle, dict);

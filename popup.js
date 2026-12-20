@@ -1,20 +1,27 @@
+localizePage();
 const input = document.getElementById("lang");
 const list = document.getElementById("list");
 const icon = document.getElementById("icon");
-const languages = Object.entries(LANGUAGES).filter(([code]) => code !== "auto");
-let current = "en";
+const ui = chrome.i18n.getUILanguage();
+const collator = new Intl.Collator(ui);
+const languages = Object.keys(LANGUAGES)
+  .filter((code) => code !== "auto")
+  .map((code) => [code, languageName(code, ui)])
+  .sort((a, b) => collator.compare(a[1], b[1]));
+const fallback = defaultTarget(chrome.i18n.getUILanguage());
+let current = fallback;
 let shown = [];
 let active = 0;
 
 // Names that start with the typed text come first, then names that contain it
 function matches(query) {
-  const q = query.trim().toLowerCase();
+  const q = foldName(query.trim());
   if (!q) return languages;
   const starts = [], contains = [];
   for (const entry of languages) {
-    const name = entry[1].toLowerCase();
-    if (name.startsWith(q) || entry[0].toLowerCase() === q) starts.push(entry);
-    else if (name.includes(q)) contains.push(entry);
+    const names = [foldName(entry[1]), foldName(LANGUAGES[entry[0]])]; // the name shown, and the English one
+    if (names.some((name) => name.startsWith(q)) || entry[0].toLowerCase() === q) starts.push(entry);
+    else if (names.some((name) => name.includes(q))) contains.push(entry);
   }
   return [...starts, ...contains];
 }
@@ -27,7 +34,7 @@ function render(query = "") {
   if (!shown.length) {
     const li = document.createElement("li");
     li.className = "empty";
-    li.textContent = "No language found";
+    li.textContent = t("noLanguageFound");
     list.append(li);
   }
   shown.forEach(([code, name], i) => {
@@ -52,13 +59,13 @@ function setActive(i) {
 function choose(code) {
   current = code;
   chrome.storage.sync.set({ targetLang: code });
-  input.value = LANGUAGES[code];
+  input.value = languageName(code, ui);
   list.hidden = true;
   input.blur();
 }
 
 input.onfocus = () => { input.select(); render(); };
-input.onblur = () => { list.hidden = true; input.value = LANGUAGES[current]; };
+input.onblur = () => { list.hidden = true; input.value = languageName(current, ui); };
 input.oninput = () => render(input.value);
 input.onkeydown = (e) => {
   if (e.key === "ArrowDown" && shown.length) { e.preventDefault(); setActive((active + 1) % shown.length); }
@@ -68,10 +75,10 @@ input.onkeydown = (e) => {
 };
 
 chrome.storage.sync.get(
-  { targetLang: "en", showIcon: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light" },
+  { targetLang: fallback, showIcon: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light" },
   (data) => {
-    current = LANGUAGES[data.targetLang] ? data.targetLang : "en";
-    input.value = LANGUAGES[current];
+    current = LANGUAGES[data.targetLang] ? data.targetLang : fallback;
+    input.value = languageName(current, ui);
     icon.checked = data.showIcon;
     document.documentElement.dataset.theme = data.theme;
   },

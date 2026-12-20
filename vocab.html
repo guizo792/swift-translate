@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Saved words</title>
+  <title data-i18n="savedWords"></title>
   <style>
     :root {
       --bg: #ffffff; --card: #f8f9fa; --text: #202124; --muted: #5f6368;
@@ -48,16 +48,17 @@
 <body>
   <main>
     <header>
-      <h1>Saved words</h1>
+      <h1 data-i18n="savedWords"></h1>
       <span id="count"></span>
     </header>
     <div class="tools">
-      <input type="search" id="search" placeholder="Search words and translations">
-      <button id="export">Export CSV</button>
+      <input type="search" id="search" data-i18n-placeholder="searchSaved">
+      <button id="export" data-i18n="exportCsv"></button>
     </div>
     <div id="list"></div>
     <div id="empty" hidden></div>
   </main>
+  <script src="i18n.js"></script>
   <script src="vocab.js"></script>
 </body>
 </html>

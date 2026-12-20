@@ -1,7 +1,14 @@
-chrome.runtime.onInstalled.addListener(() => {
+chrome.runtime.onInstalled.addListener(({ reason, previousVersion }) => {
+  // Before 1.4.0 the default was English. Keep it for people who have been using that without picking it.
+  const [major, minor] = String(previousVersion).split(".").map(Number);
+  if (reason === "update" && (major < 1 || (major === 1 && minor < 4))) {
+    chrome.storage.sync.get("targetLang", ({ targetLang }) => {
+      if (!targetLang) chrome.storage.sync.set({ targetLang: "en" });
+    });
+  }
   chrome.contextMenus.create({
     id: "translate-selection",
-    title: "Translate Selection",
+    title: chrome.i18n.getMessage("menuTranslate"),
     contexts: ["selection"]
   });
 });

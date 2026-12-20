@@ -1,0 +1,83 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+
+const source = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+const load = (names) => vm.runInNewContext(source('languages.js') + `;({${names}})`, { Intl });
+
+test('defaultTarget', () => {
+  const { defaultTarget } = load('defaultTarget');
+  const cases = { 'fr': 'fr', 'fr-CA': 'fr', 'es-419': 'es', 'ja': 'ja', 'zh': 'zh-CN', 'zh-CN': 'zh-CN',
+    'zh-TW': 'zh-TW', 'zh-HK': 'zh-TW', 'nb': 'no', 'iw': 'he', 'xx': 'en', '': 'en' };
+  for (const [ui, want] of Object.entries(cases)) assert.equal(defaultTarget(ui), want, ui);
+});
+
+// Runs background.js against a stub browser, fires onInstalled, and returns what it wrote to storage.sync
+function install(reason, stored, previousVersion) {
+  const writes = [];
+  let onInstalled;
+  const chrome = {
+    runtime: { onInstalled: { addListener: (f) => (onInstalled = f) }, onMessage: { addListener() {} } },
+    contextMenus: { create() {}, onClicked: { addListener() {} } },
+    i18n: { getMessage: (key) => key },
+    storage: { sync: {
+      get: (key, done) => done({ ...stored }),
+      set: (value) => writes.push(JSON.parse(JSON.stringify(value))),
+    } },
+  };
+  vm.runInNewContext(source('background.js'), { chrome });
+  onInstalled({ reason, previousVersion });
+  return writes;
+}
+
+test('an update keeps English for someone who never picked a language', () => {
+  assert.deepEqual(install('update', {}, '1.3.3'), [{ targetLang: 'en' }]);
+  assert.deepEqual(install('update', { targetLang: 'de' }, '1.3.3'), []);
+  // From 1.4.0 on, no stored language means "follow the browser", and later updates leave it so
+  assert.deepEqual(install('update', {}, '1.4.0'), []);
+  assert.deepEqual(install('update', {}, '1.10.0'), []);
+  assert.deepEqual(install('install', {}), []);
+});
+
+const LOCALES = new URL('../_locales/', import.meta.url);
+const messages = (locale) => JSON.parse(source(`_locales/${locale}/messages.json`));
+const placeholders = (text) => (text.match(/\$\d/g) || []).sort().join();
+
+test('every message the code asks for exists in English', () => {
+  const en = messages('en');
+  const code = ['content.js', 'popup.html', 'popup.js', 'vocab.html', 'vocab.js', 'background.js', 'manifest.json']
+    .map(source).join('\n');
+  const used = [...code.matchAll(/(?:\bt\(|getMessage\(|data-i18n(?:-[a-z]+)?=)["'](\w+)["']|__MSG_(\w+)__/g)]
+    .map((m) => m[1] || m[2]);
+  assert.ok(used.length, 'no messages used');
+  assert.deepEqual(used.filter((key) => !en[key]), []);
+});
+
+test('every language has the same messages and placeholders as English', () => {
+  const en = messages('en');
+  for (const locale of fs.readdirSync(LOCALES)) {
+    const other = messages(locale);
+    assert.deepEqual(Object.keys(other).sort(), Object.keys(en).sort(), locale);
+    for (const key of Object.keys(en)) {
+      assert.ok(other[key].message.trim(), `${locale} ${key} is empty`);
+      assert.equal(placeholders(other[key].message), placeholders(en[key].message), `${locale} ${key}`);
+    }
+    assert.ok([...other.extDescription.message].length <= 132, `${locale} description is over 132 characters`);
+  }
+});
+
+test('languageName and foldName', () => {
+  const { languageName, foldName, LANGUAGES } = load('languageName, foldName, LANGUAGES');
+  for (const code of Object.keys(LANGUAGES).filter((c) => c !== 'auto'))
+    assert.equal(languageName(code, 'en'), LANGUAGES[code]); // English is unchanged
+  assert.equal(foldName(languageName('de', 'fr')), 'allemand');
+  assert.equal(foldName('Français'), 'francais');
+  assert.equal(foldName('Español'), 'espanol');
+  assert.equal(foldName('ドイツ語'), 'ドイツ語'); // only Latin accents are dropped
+  assert.notEqual(languageName('zh-CN', 'ja'), languageName('zh-TW', 'ja'));
+});
+
+test('French, Spanish, Chinese and Japanese are there', () => {
+  for (const locale of ['fr', 'es', 'zh_CN', 'ja']) assert.ok(messages(locale).extDescription.message, locale);
+});
