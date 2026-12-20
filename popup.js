@@ -19,7 +19,7 @@ function matches(query) {
   if (!q) return languages;
   const starts = [], contains = [];
   for (const entry of languages) {
-    const names = [foldName(entry[1]), foldName(LANGUAGES[entry[0]])]; // the name shown, and the English one
+    const names = searchNames(entry[1], LANGUAGES[entry[0]]); // the name shown, and the English one
     if (names.some((name) => name.startsWith(q)) || entry[0].toLowerCase() === q) starts.push(entry);
     else if (names.some((name) => name.includes(q))) contains.push(entry);
   }

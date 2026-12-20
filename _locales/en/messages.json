@@ -91,5 +91,8 @@
   },
   "nothingSaved": {
     "message": "Nothing saved yet. Select a word on any page, translate it, and click the star."
+  },
+  "textDirection": {
+    "message": "ltr"
   }
 }

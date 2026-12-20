@@ -18,7 +18,10 @@ const langName = (code) => {
 function el(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
-  if (text) node.textContent = text;
+  if (text) {
+    node.textContent = text;
+    node.dir = "auto"; // saved words and sentences read in their own direction
+  }
   return node;
 }
 
@@ -35,7 +38,7 @@ function render() {
       const main = el("div", "card-main");
       main.append(el("div", "word", v.text), el("div", "translation", v.translation));
       if (v.context) main.append(el("div", "context", `"${v.context}"`));
-      const pair = v.sl && v.sl !== "auto" ? `${langName(v.sl)} → ${langName(v.tl)}` : langName(v.tl);
+      const pair = v.sl && v.sl !== "auto" ? `${langName(v.sl)} ${t("textDirection") === "rtl" ? "←" : "→"} ${langName(v.tl)}` : langName(v.tl);
       main.append(el("div", "meta", `${pair} · ${new Date(v.savedAt).toLocaleDateString(ui)}`));
 
       const remove = el("button", "remove", t("remove"));

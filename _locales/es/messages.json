@@ -91,5 +91,8 @@
   },
   "nothingSaved": {
     "message": "Aún no hay nada guardado. Selecciona una palabra en cualquier página, tradúcela y haz clic en la estrella."
+  },
+  "textDirection": {
+    "message": "ltr"
   }
 }

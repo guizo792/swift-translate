@@ -194,6 +194,7 @@ function createLanguagePicker(shadow, id, { includeAuto }) {
     none: t("noLanguageFound"),
     recent: t("recent"),
     all: t("allLanguages"),
+    dir: t("textDirection"),
   };
   const entries = Object.entries(LANGUAGES)
     .filter(([code]) => includeAuto || code !== "auto")
@@ -229,6 +230,7 @@ function createLanguagePicker(shadow, id, { includeAuto }) {
     panel = document.createElement("div");
     panel.className = "lang-panel";
     panel.lang = ui;
+    panel.style.direction = text.dir;
     const input = document.createElement("input");
     input.className = "lang-search";
     input.type = "text";
@@ -247,7 +249,8 @@ function createLanguagePicker(shadow, id, { includeAuto }) {
     const below = window.innerHeight - rect.bottom - 12;
     const above = rect.top - 12;
     const openUp = below < 240 && above > below;
-    panel.style.left = `${window.scrollX + Math.max(8, Math.min(rect.left, window.innerWidth - 248))}px`;
+    const start = text.dir === "rtl" ? rect.right - 240 : rect.left; // lined up with the side the text starts on
+    panel.style.left = `${window.scrollX + Math.max(8, Math.min(start, window.innerWidth - 248))}px`;
     panel.style.maxHeight = `${Math.min(320, openUp ? above : below)}px`;
     panel.style.top = `${window.scrollY + rect.bottom + 4}px`;
     shadow.append(panel);
@@ -301,8 +304,8 @@ function createLanguagePicker(shadow, id, { includeAuto }) {
         entries
           // The name shown or the English one, whichever matches better
           .map((entry) => {
-            const ranks = [entry[1], LANGUAGES[entry[0]]]
-              .map((name) => matchRank(foldName(name), entry[0], query))
+            const ranks = searchNames(entry[1], LANGUAGES[entry[0]])
+              .map((name) => matchRank(name, entry[0], query))
               .filter((rank) => rank >= 0);
             return [ranks.length ? Math.min(...ranks) : -1, entry];
           })
@@ -387,6 +390,7 @@ function showOverlay(originalText, initialSl, initialTl, coords, context = "") {
   container.lang = chrome.i18n.getUILanguage();
 
   const style = document.createElement("style");
+  const direction = t("textDirection"); // the interface's, whichever way the page runs
   const updateStyles = () => {
     style.textContent = `
       :host {
@@ -398,7 +402,7 @@ function showOverlay(originalText, initialSl, initialTl, coords, context = "") {
         --hover: ${isDark ? "#3c4043" : "#f1f3f4"};
       }
       .gt-box {
-        direction: ltr; /* the controls stay put on right-to-left pages; the texts choose their own direction */
+        direction: ${direction}; /* follows the interface language, not the page; the texts choose their own */
         position: absolute; top: ${finalTop}px; left: ${finalLeft}px;
         z-index: 2147483647; width: 460px; max-width: calc(100vw - 16px); background: var(--bg);
         border-radius: 16px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
@@ -412,14 +416,14 @@ function showOverlay(originalText, initialSl, initialTl, coords, context = "") {
       
       .gt-header { display: flex; align-items: center; padding: 8px 16px; border-bottom: 1px solid var(--border); justify-content: space-between; }
       .header-controls { display: flex; align-items: center; gap: 4px; }
-      .logo-icon { width: 18px; height: 18px; fill: var(--accent); margin-right: 4px; }
+      .logo-icon { width: 18px; height: 18px; fill: var(--accent); margin-inline-end: 4px; }
       
       .lang-picker { position: relative; }
       .lang-btn { display: flex; align-items: center; gap: 6px; max-width: 170px; padding: 6px 8px; border: none; border-radius: 8px; background: none; cursor: pointer; color: var(--accent); font: inherit; font-size: 14px; font-weight: 700; }
       .lang-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .lang-btn::after { content: ""; flex: none; border: 4px solid transparent; border-top-color: currentColor; border-bottom-width: 0; opacity: 0.7; }
       .lang-btn:hover, .lang-btn[aria-expanded="true"] { background: var(--hover); }
-      .lang-panel { direction: ltr; position: absolute; z-index: 2147483647; width: 240px; display: flex; flex-direction: column; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 12px 28px rgba(0,0,0,0.3); overflow: hidden; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color-scheme: ${isDark ? "dark" : "light"}; }
+      .lang-panel { position: absolute; z-index: 2147483647; width: 240px; display: flex; flex-direction: column; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 12px 28px rgba(0,0,0,0.3); overflow: hidden; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color-scheme: ${isDark ? "dark" : "light"}; }
       .lang-search { margin: 8px; padding: 8px 10px; font: inherit; font-size: 14px; color: var(--text); background: var(--footer); border: 1px solid var(--border); border-radius: 8px; outline: none; }
       .lang-search:focus { border-color: var(--accent); }
       .lang-list { position: relative; list-style: none; margin: 0; padding: 0 0 6px; overflow-y: auto; }
@@ -449,7 +453,10 @@ function showOverlay(originalText, initialSl, initialTl, coords, context = "") {
       .pos { color: var(--accent); font-weight: 700; font-size: 12px; text-transform: capitalize; margin-top: 8px; }
       .def-example, .synonyms { opacity: 0.65; }
       .def-example { font-style: italic; }
-      .dict ol { margin: 2px 0; padding-left: 20px; }
+      .dict ol { margin: 2px 0; padding: 0; }
+      /* by each definition's own direction, which can differ from the popup's: that is where its number goes */
+      .dict li:dir(ltr) { margin-left: 20px; }
+      .dict li:dir(rtl) { margin-right: 20px; }
 
       .gt-footer { display: flex; align-items: center; justify-content: flex-end; padding: 6px 12px; background: var(--footer); border-top: 1px solid var(--border); gap: 6px; }
 
@@ -465,7 +472,7 @@ function showOverlay(originalText, initialSl, initialTl, coords, context = "") {
       .icon-btn.saved { fill: #f5b400; opacity: 1; }
       .icon-btn svg { width: 18px; height: 18px; transition: 0.2s; }
       
-      #spk { margin-right: auto; } /* Keep speaker on the left */
+      #spk { margin-inline-end: auto; } /* Keep the speaker at the start, apart from the rest */
     `;
   };
 
@@ -482,7 +489,7 @@ function showOverlay(originalText, initialSl, initialTl, coords, context = "") {
     container.innerHTML = `
       <div class="gt-header">
         <div class="header-controls">
-          <svg style="width:18px;height:18px;fill:var(--accent);margin-right:4px;" viewBox="0 0 24 24"><path d="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/></svg>
+          <svg style="width:18px;height:18px;fill:var(--accent);margin-inline-end:4px;" viewBox="0 0 24 24"><path d="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/></svg>
           <div id="sl"></div>
           <button id="rev-btn" class="rev-btn">⇌</button>
           <div id="tl"></div>

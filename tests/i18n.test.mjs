@@ -79,5 +79,23 @@ test('languageName and foldName', () => {
 });
 
 test('French, Spanish, Chinese and Japanese are there', () => {
-  for (const locale of ['fr', 'es', 'zh_CN', 'ja']) assert.ok(messages(locale).extDescription.message, locale);
+  for (const locale of ['fr', 'es', 'zh_CN', 'ja', 'ar']) assert.ok(messages(locale).extDescription.message, locale);
+});
+
+test('Arabic is there, reads right to left, and can be searched without hamza or vowel marks', () => {
+  const { foldName, defaultTarget } = load('foldName, defaultTarget');
+  assert.equal(defaultTarget('ar-EG'), 'ar');
+  assert.equal(foldName('الإنجليزية'), foldName('الانجليزية'));
+  assert.equal(foldName('أَلمانية'), 'المانية');
+  assert.equal(foldName('ドイツ語'), 'ドイツ語');
+  assert.equal(messages('ar').textDirection.message, 'rtl');
+  for (const locale of ['en', 'fr', 'es', 'zh_CN', 'ja']) assert.equal(messages(locale).textDirection.message, 'ltr', locale);
+});
+
+test('Arabic names are found without their "the"', () => {
+  const { searchNames } = load('searchNames');
+  const names = (shown, english) => [...searchNames(shown, english)];
+  assert.ok(names('الفرنسية', 'French').some((n) => n.startsWith('فر')));
+  assert.ok(names('الفرنسية', 'French').some((n) => n.startsWith('الفر')));
+  assert.deepEqual(names('Français', 'French'), ['francais', 'french']);
 });
