@@ -18,7 +18,7 @@ if (pseudo) {
   root = fs.mkdtempSync(path.join(os.tmpdir(), 'swift-translate-pseudo-'));
   for (const f of ['manifest.json', 'background.js', 'content.js', 'languages.js', 'i18n.js', 'popup.html', 'popup.js',
     'vocab.html', 'vocab.js', 'icons', '_locales']) fs.cpSync(path.join(ROOT, f), path.join(root, f), { recursive: true });
-  const marked = Object.fromEntries(Object.entries(en).map(([k, v]) => [k, { message: `¤${v.message}` }]));
+  const marked = Object.fromEntries(Object.entries(en).map(([k, v]) => [k, { message: k === 'textDirection' ? (lang === 'ar' ? 'rtl' : v.message) : `¤${v.message}` }]));
   fs.mkdirSync(path.join(root, '_locales', folder), { recursive: true });
   fs.writeFileSync(path.join(root, '_locales', folder, 'messages.json'), JSON.stringify(marked));
 }
@@ -53,11 +53,24 @@ async function noEnglish(page, surface) {
   }
 }
 const expect = (ok, what) => { if (!ok) problems.push(what); };
-const SEARCHES = lang === 'fr' ? [['german', 'Allemand'], ['allemand', 'Allemand'], ['francais', 'Français']] : [];
+const SEARCHES = {
+  fr: [['german', 'Allemand'], ['allemand', 'Allemand'], ['francais', 'Français']],
+  ar: [['german', 'الألمانية'], ['الالمانية', 'الألمانية']],
+}[lang] || [];
+// The layout follows the interface language, never the page it is on
+const direction = lang === 'ar' ? 'rtl' : 'ltr';
+async function layout(page, selector, where) {
+  const got = await page.locator(selector).evaluate((n) => {
+    const r = n.getBoundingClientRect();
+    return { dir: getComputedStyle(n).direction, inside: r.left >= 0 && r.right <= innerWidth };
+  });
+  expect(got.dir === direction, `${where}: direction is ${got.dir}, not ${direction}`);
+  expect(got.inside, `${where}: sticks out of the window`);
+}
 async function searches(page, input, options, where) {
   for (const [typed, want] of SEARCHES) {
     await page.fill(input, typed);
-    const got = await page.locator(options).first().textContent();
+    const got = (await page.locator(options).count()) ? await page.locator(options).first().textContent() : "nothing";
     expect(got === want, `${where}: typing "${typed}" gave "${got}", not "${want}"`);
   }
 }
@@ -81,6 +94,13 @@ try {
 
   await page.goto(ext('popup.html'));
   await noEnglish(page, 'toolbar popup');
+  await layout(page, 'body', 'toolbar popup');
+  const knob = await page.evaluate(() => {
+    const track = document.querySelector('.switch span');
+    const s = getComputedStyle(track, '::after');
+    return { left: parseFloat(s.left) + new DOMMatrix(s.transform).m41, width: track.clientWidth };
+  });
+  expect(knob.left >= 0 && knob.left + 16 <= knob.width, `toolbar popup: the switch knob is outside its track (${knob.left})`);
   await page.screenshot({ path: path.join(shots, 'popup.png') });
   await searches(page, '#lang', '#list li', 'toolbar popup');
   await page.fill('#lang', 'zzzz');
@@ -91,11 +111,12 @@ try {
   await worker.evaluate(() => chrome.storage.local.set({ vocab: [{ id: 1, text: 'Hello', translation: 'Hallo', sl: 'en', tl: 'de', savedAt: 1 }] }));
   await page.waitForSelector('.card');
   await noEnglish(page, 'saved words');
+  await layout(page, 'main', 'saved words');
   await page.screenshot({ path: path.join(shots, 'vocab.png') });
   await page.fill('#search', 'zzzz');
   await noEnglish(page, 'saved words, no match');
 
-  await context.route('http://i18n.test/', (r) => r.fulfill({ contentType: 'text/html; charset=utf-8', body: '<p style="font:30px serif;margin:40px">Hello world</p>' }));
+  await context.route('http://i18n.test/', (r) => r.fulfill({ contentType: 'text/html; charset=utf-8', body: `<html dir="${direction === 'rtl' ? 'ltr' : 'rtl'}"><p dir="ltr" style="font:30px serif;margin:40px;text-align:left">Hello world</p>` }));
   await page.goto('http://i18n.test/');
   await page.mouse.dblclick(70, 57);
   const icon = page.locator(`button[title="${msg('translate')}"], button[title="Translate"]`);
@@ -105,6 +126,13 @@ try {
   await page.locator('#res', { hasText: 'Hallo' }).waitFor();
   await page.locator('.dict-toggle').click();
   await noEnglish(page, 'translation popup');
+  await layout(page, '.gt-box', 'translation popup');
+  // A list number sits in the margin on the side its own text starts from, which needs room there
+  const room = await page.locator('.dict li').first().evaluate((li) => {
+    const [item, list] = [li, li.closest('.dict')].map((n) => n.getBoundingClientRect());
+    return li.matches(':dir(rtl)') ? list.right - item.right : item.left - list.left;
+  });
+  expect(room >= 18, `translation popup: the list number has ${room}px of room`);
   expect((await page.locator('.gt-box').getAttribute('lang')) === ui, `popup lang is not ${ui}`);
   expect((await page.locator('#res').getAttribute('lang')) === 'de', 'result lang is not the target language');
   await page.screenshot({ path: path.join(shots, 'translation.png') });
@@ -114,6 +142,7 @@ try {
 
   await page.locator('#sl .lang-btn').click();
   await noEnglish(page, 'language panel');
+  await layout(page, '.lang-panel', 'language panel');
   expect((await page.locator('.lang-panel').getAttribute('lang')) === ui, `language panel lang is not ${ui}`);
   await page.screenshot({ path: path.join(shots, 'picker.png') });
   await searches(page, '.lang-search', '.lang-option', 'language panel');

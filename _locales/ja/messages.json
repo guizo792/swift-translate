@@ -91,5 +91,8 @@
   },
   "nothingSaved": {
     "message": "まだ何も保存されていません。ウェブページの単語を選択して翻訳し、星をクリックしてください。"
+  },
+  "textDirection": {
+    "message": "ltr"
   }
 }

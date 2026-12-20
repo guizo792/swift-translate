@@ -91,5 +91,8 @@
   },
   "nothingSaved": {
     "message": "Rien d’enregistré pour l’instant. Sélectionnez un mot sur une page, traduisez-le, puis cliquez sur l’étoile."
+  },
+  "textDirection": {
+    "message": "ltr"
   }
 }

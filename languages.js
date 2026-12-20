@@ -93,7 +93,7 @@ function languageName(code, ui) {
   }
 }
 
-// For searching: lower case and without Latin accents, so "francais" finds "Français"
+// For searching: lower case, without Latin accents or Arabic hamza and vowel marks, so "francais" finds "Français"
 function foldName(text) {
-  return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC");
+  return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u064b-\u0655]/g, "").normalize("NFC");
 }

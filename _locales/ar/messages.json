@@ -1,0 +1,98 @@
+{
+  "extDescription": {
+    "message": "حدّد نصًا في أي صفحة لترجمته فورًا: المعاني والأمثلة والنطق وأكثر من 80 لغة وقائمة للكلمات المحفوظة."
+  },
+  "menuTranslate": {
+    "message": "ترجمة النص المحدد"
+  },
+  "translate": {
+    "message": "ترجمة"
+  },
+  "tagline": {
+    "message": "حدّد. ترجم. استمع."
+  },
+  "translateInto": {
+    "message": "الترجمة إلى"
+  },
+  "searchLanguages": {
+    "message": "البحث عن لغة"
+  },
+  "noLanguageFound": {
+    "message": "لم يتم العثور على لغة"
+  },
+  "recent": {
+    "message": "الأخيرة"
+  },
+  "allLanguages": {
+    "message": "كل اللغات"
+  },
+  "detectLanguage": {
+    "message": "اكتشاف اللغة"
+  },
+  "selectionIcon": {
+    "message": "أيقونة التحديد"
+  },
+  "selectionIconHint": {
+    "message": "عند إيقافها: انقر بزر الفأرة الأيمن على النص المحدد واختر «ترجمة النص المحدد»"
+  },
+  "editText": {
+    "message": "تعديل النص"
+  },
+  "speak": {
+    "message": "استماع"
+  },
+  "copy": {
+    "message": "نسخ"
+  },
+  "saveWord": {
+    "message": "حفظ في المفردات"
+  },
+  "removeWord": {
+    "message": "إزالة من المفردات"
+  },
+  "seeDictionary": {
+    "message": "عرض القاموس"
+  },
+  "hideDictionary": {
+    "message": "إخفاء القاموس"
+  },
+  "similarWords": {
+    "message": "مرادفات: $1"
+  },
+  "rateLimited": {
+    "message": "تقيّد Google الطلبات حاليًا. أعد المحاولة بعد حوالي 30 ثانية."
+  },
+  "translateFailed": {
+    "message": "تعذّرت الترجمة. يرجى المحاولة مرة أخرى."
+  },
+  "onDevice": {
+    "message": "تمت الترجمة على هذا الجهاز (خدمة Google غير متاحة)"
+  },
+  "voiceFailed": {
+    "message": "تعذّر تشغيل صوت Google ‏($1). سيُستخدم صوت هذا الجهاز."
+  },
+  "savedWords": {
+    "message": "الكلمات المحفوظة"
+  },
+  "savedCount": {
+    "message": "المحفوظة: $1"
+  },
+  "searchSaved": {
+    "message": "البحث في الكلمات والترجمات"
+  },
+  "exportCsv": {
+    "message": "تصدير CSV"
+  },
+  "remove": {
+    "message": "إزالة"
+  },
+  "noMatches": {
+    "message": "لا توجد كلمات محفوظة تطابق بحثك."
+  },
+  "nothingSaved": {
+    "message": "لم تحفظ شيئًا بعد. حدّد كلمة في أي صفحة وترجمها ثم انقر على النجمة."
+  },
+  "textDirection": {
+    "message": "rtl"
+  }
+}

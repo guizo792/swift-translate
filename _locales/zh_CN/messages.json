@@ -91,5 +91,8 @@
   },
   "nothingSaved": {
     "message": "还没有收藏内容。在任意网页上选中单词并翻译，然后点击星标。"
+  },
+  "textDirection": {
+    "message": "ltr"
   }
 }
