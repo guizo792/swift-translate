@@ -63,3 +63,12 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 ---
 
 **These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
+
+
+## 5. Long-running and overnight work
+
+Sessions can be cut off by the usage limit and resumed later by a script.
+- Keep PROGRESS.md current: goal, unchecked steps under "Next", decisions, blockers.
+- Break work into small steps; commit after each one so a cutoff lands between steps.
+- Never work directly on main/master during unattended runs: use branch wip/overnight. Never push.
+- If blocked or unsure, write the question under "Blocked" in PROGRESS.md and stop instead of guessing.
