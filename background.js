@@ -6,16 +6,17 @@ chrome.runtime.onInstalled.addListener(({ reason, previousVersion }) => {
       if (!targetLang) chrome.storage.sync.set({ targetLang: "en" });
     });
   }
-  chrome.contextMenus.create({
+  // Firefox for Android has no right-click menu
+  chrome.contextMenus?.create({
     id: "translate-selection",
     title: chrome.i18n.getMessage("menuTranslate"),
     contexts: ["selection"]
   });
 });
 
-chrome.contextMenus.onClicked.addListener(async (info, tab) => {
+chrome.contextMenus?.onClicked.addListener(async (info, tab) => {
   if (info.menuItemId === "translate-selection") {
-    // We send an empty request first to trigger the content script to find the selection 
+    // We send an empty request first to trigger the content script to find the selection
     // and then call back for the translation with its own default languages.
     chrome.tabs.sendMessage(tab.id, { action: "initiateTranslation", text: info.selectionText });
   }

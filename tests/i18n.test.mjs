@@ -117,3 +117,15 @@ test('a stored pair that translates into itself starts from "Detect Language"', 
   assert.equal(startingSource('de', 'fr'), 'de');
   assert.equal(startingSource('auto', 'fr'), 'auto');
 });
+
+test('background.js still translates where there is no right-click menu (Firefox for Android)', () => {
+  const listeners = [];
+  const chrome = {
+    runtime: { onInstalled: { addListener: (f) => listeners.push(f) }, onMessage: { addListener: (f) => listeners.push(f) } },
+    i18n: { getMessage: (key) => key },
+    storage: { sync: { get() {}, set() {} } },
+  };
+  vm.runInNewContext(source('background.js'), { chrome });
+  assert.equal(listeners.length, 2);
+  listeners[0]({ reason: 'install' }); // creating the menu must not throw either
+});
