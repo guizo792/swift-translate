@@ -81,6 +81,21 @@ function defaultTarget(uiLanguage) {
   return code !== "auto" && Object.hasOwn(LANGUAGES, code) ? code : "en";
 }
 
+// The languages after the swap button: the old target becomes the source, and the old source (with "Detect
+// Language", the one Google detected) the target. Null when there is nothing to swap to: the source is unknown,
+// or is already the target.
+function swapLanguages(sl, tl, detected) {
+  const source = sl === "auto" ? ({ iw: "he" }[detected] || detected) : sl;
+  if (!source || source === "auto" || source === tl || !Object.hasOwn(LANGUAGES, source)) return null;
+  return { sl: tl, tl: source };
+}
+
+// The source language a popup opens with. A stored pair like French to French (left by older versions'
+// swap button) would only give back the text it was given.
+function startingSource(sl, tl) {
+  return sl === tl ? "auto" : sl;
+}
+
 // A language's name in the interface language. English keeps the names listed above.
 function languageName(code, ui) {
   if (ui.startsWith("en")) return LANGUAGES[code];

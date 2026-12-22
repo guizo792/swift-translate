@@ -99,3 +99,21 @@ test('Arabic names are found without their "the"', () => {
   assert.ok(names('الفرنسية', 'French').some((n) => n.startsWith('الفر')));
   assert.deepEqual(names('Français', 'French'), ['francais', 'french']);
 });
+
+test('swapping uses the detected language, and never gives a pair that translates into itself', () => {
+  const { swapLanguages } = load('swapLanguages');
+  const pair = (...args) => JSON.parse(JSON.stringify(swapLanguages(...args)));
+  assert.deepEqual(pair('auto', 'fr', 'en'), { sl: 'fr', tl: 'en' });
+  assert.deepEqual(pair('de', 'fr', 'de'), { sl: 'fr', tl: 'de' });
+  assert.deepEqual(pair('auto', 'fr', 'iw'), { sl: 'fr', tl: 'he' }); // Google's old code for Hebrew
+  assert.equal(swapLanguages('auto', 'fr', ''), null); // nothing detected: the lookup failed or is still loading
+  assert.equal(swapLanguages('auto', 'fr', 'fr'), null); // the text was already in the target language
+  assert.equal(swapLanguages('auto', 'fr', 'xx'), null); // a language we don't list
+});
+
+test('a stored pair that translates into itself starts from "Detect Language"', () => {
+  const { startingSource } = load('startingSource');
+  assert.equal(startingSource('fr', 'fr'), 'auto');
+  assert.equal(startingSource('de', 'fr'), 'de');
+  assert.equal(startingSource('auto', 'fr'), 'auto');
+});

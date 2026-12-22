@@ -40,7 +40,7 @@ function startTranslation(text) {
     (data) => {
       isDark = data.theme === "dark";
       recentLanguages = data.recentLangs;
-      showOverlay(text, data.sourceLang, data.targetLang, coords, context);
+      showOverlay(text, startingSource(data.sourceLang, data.targetLang), data.targetLang, coords, context);
     },
   );
 }
@@ -591,19 +591,16 @@ function showOverlay(originalText, initialSl, initialTl, coords, context = "") {
     container.querySelector("#src-edit").onclick = startEdit;
 
     // Swapping turns the translation into the new original text, like Google Translate, so the result is a
-    // translation back. With no translation yet (still loading, or failed) only the languages swap.
+    // translation back. With no translation yet (still loading, or failed) only the languages swap, if the source
+    // language is known. It is not saved: it is for this text, and saving it would turn off "Detect Language"
+    // for every page after.
     container.querySelector("#rev-btn").onclick = () => {
-      const oldSl = slEl.value;
+      const swapped = swapLanguages(slEl.value, tlEl.value, lastDetected);
+      if (!swapped) return; // the source language is unknown, or already the target
       const translation = lastResult;
-      // With "Detect Language" the old source is whatever Google detected (it still calls Hebrew "iw").
-      const detected = lastDetected === "iw" ? "he" : lastDetected;
-      slEl.value = tlEl.value;
-      tlEl.value = oldSl === "auto" ? (LANGUAGES[detected] ? detected : defaultTarget(chrome.i18n.getUILanguage())) : oldSl;
+      slEl.value = swapped.sl;
+      tlEl.value = swapped.tl;
       if (translation) setOriginalText(translation);
-      chrome.storage.sync.set({
-        sourceLang: slEl.value,
-        targetLang: tlEl.value,
-      });
       fetchUpdate();
     };
 
