@@ -101,7 +101,18 @@ function buildSelectionIcon(text, cursor, dark) {
   // Keep the text selected when the icon is pressed
   btn.addEventListener("mousedown", (e) => e.preventDefault());
   btn.addEventListener("click", () => startTranslation(text));
-  document.body.appendChild(iconHost);
+  attachHost(iconHost);
+}
+
+// Adds the host of the icon or the popup to the page. Their contents are placed in page coordinates, but on a
+// page whose <body> is positioned (common on centred layouts) those would count from the body's corner: so the
+// host is moved until its own corner is the page's.
+function attachHost(host) {
+  host.style.cssText = "position: absolute; top: 0; left: 0;";
+  document.body.appendChild(host);
+  const at = host.getBoundingClientRect();
+  host.style.top = `${-(at.top + window.scrollY)}px`;
+  host.style.left = `${-(at.left + window.scrollX)}px`;
 }
 
 function isEditable(node) {
@@ -702,7 +713,7 @@ function showOverlay(originalText, initialSl, initialTl, coords, context = "") {
   renderContent();
   shadow.appendChild(style);
   shadow.appendChild(container);
-  document.body.appendChild(overlayHost);
+  attachHost(overlayHost);
   container.querySelector("#sl").value = initialSl;
   container.querySelector("#tl").value = initialTl;
 
