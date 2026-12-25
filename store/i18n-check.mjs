@@ -1,4 +1,5 @@
 // Opens every screen with the browser in another language and checks what it says: node i18n-check.mjs fr
+// With --ui=ar the browser stays in the first language, and Arabic is picked in the toolbar popup.
 // With --pseudo the language is a marked copy of English, so any text that bypasses _locales stands out.
 // Never calls Google: the service worker's fetch is replaced. Screenshots go to .i18n/<language>/.
 import assert from 'node:assert/strict';
@@ -7,7 +8,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { launch, configure, ROOT } from './launch.mjs';
 
-const lang = process.argv[2] || 'en';
+const browserLang = process.argv[2] || 'en';
+const picked = process.argv.find((a) => a.startsWith('--ui='))?.slice(5);
+const lang = picked || browserLang; // the language everything must be shown in
 const pseudo = process.argv.includes('--pseudo');
 const folder = lang.replace('-', '_');
 const read = (locale) => JSON.parse(fs.readFileSync(path.join(ROOT, '_locales', locale, 'messages.json'), 'utf8'));
@@ -24,13 +27,15 @@ if (pseudo) {
 }
 const messages = pseudo ? JSON.parse(fs.readFileSync(path.join(root, '_locales', folder, 'messages.json'), 'utf8')) : read(folder);
 const msg = (key) => messages[key].message;
-const shots = path.join(import.meta.dirname, '.i18n', lang);
+// Text in these languages is out of place. With one picked, that includes the browser's.
+const others = picked ? [en, read(browserLang.replace('-', '_'))] : [en];
+const shots = path.join(import.meta.dirname, '.i18n', picked ? `${browserLang}-picked-${lang}` : lang);
 fs.mkdirSync(shots, { recursive: true });
 
-const { context, worker, extensionId, close } = await launch({ lang, root, viewport: { width: 900, height: 700 } });
+const { context, worker, extensionId, close } = await launch({ lang: browserLang, root, viewport: { width: 900, height: 700 } });
 const problems = [];
 
-/** Every text and label on the page, shadow roots included, must not be English that has a translation. */
+/** Every text and label on the page, shadow roots included, must not be another language's that has a translation. */
 async function noEnglish(page, surface) {
   const found = await page.evaluate(() => {
     const out = [document.title];
@@ -45,11 +50,11 @@ async function noEnglish(page, surface) {
     walk(document.body);
     return out.map((s) => s.replaceAll('Swift Translate', '').trim()).filter(Boolean);
   });
-  for (const [key, { message }] of Object.entries(en)) {
+  for (const [key, { message }] of others.flatMap(Object.entries)) {
     if (msg(key) === message) continue;
     const part = message.split('$1').sort((a, b) => b.length - a.length)[0].trim();
     const bad = found.find((s) => (pseudo ? s.includes(part) && !s.includes('¤') : s === message));
-    if (bad) problems.push(`${surface}: English "${bad}" (${key})`);
+    if (bad) problems.push(`${surface}: not in ${lang}: "${bad}" (${key})`);
   }
 }
 const expect = (ok, what) => { if (!ok) problems.push(what); };
@@ -84,9 +89,8 @@ const stub = (status) => worker.evaluate((status) => {
 }, status);
 
 try {
-  await configure(worker, { targetLang: 'de', theme: 'light', recentLangs: ['fr'] });
   await stub(200);
-  const ui = await worker.evaluate(() => chrome.i18n.getUILanguage());
+  const ui = picked || (await worker.evaluate(() => chrome.i18n.getUILanguage()));
   const page = await context.newPage();
   page.setDefaultTimeout(8000);
   await page.emulateMedia({ reducedMotion: 'reduce' }); // no half-faded screenshots
@@ -96,6 +100,22 @@ try {
   const openExt = async (file) => { await page.goto(ext(file)); await page.waitForSelector('html[lang]'); };
 
   await openExt('popup.html');
+  const pick = async (popup, code) => {
+    await Promise.all([popup.waitForEvent('load'), popup.selectOption('#ui-lang', code)]);
+    await popup.waitForSelector('html[lang]');
+  };
+  if (picked) {
+    await pick(page, picked);
+    expect((await page.locator('#ui-lang').inputValue()) === picked, 'the dropdown does not show the picked language');
+    // Nobody picked a translation language here, so it must still be the browser's
+    const [shown, want] = await page.evaluate((code) => [document.getElementById('lang').value,
+      languageName(defaultTarget(code), document.documentElement.lang)], browserLang);
+    expect(shown === want, `picking an interface language changed the translation language to ${shown}, not ${want}`);
+    expect(!(await worker.evaluate(() => chrome.storage.sync.get('targetLang'))).targetLang, 'picking an interface language stored a translation language');
+  }
+  await configure(worker, { targetLang: 'de', theme: 'light', recentLangs: ['fr'] });
+  await page.reload();
+  await page.waitForSelector('html[lang]');
   await noEnglish(page, 'toolbar popup');
   await layout(page, 'body', 'toolbar popup');
   const knob = await page.evaluate(() => {
@@ -158,6 +178,16 @@ try {
   await page.locator('#res', { hasNotText: '...' }).waitFor({ timeout: 15000 });
   await noEnglish(page, 'refused lookup');
 
+  if (picked) {
+    const settings = await context.newPage();
+    await settings.goto(ext('popup.html'));
+    await settings.waitForSelector('html[lang]');
+    await pick(settings, '');
+    const label = await settings.locator('[data-i18n="interfaceLanguage"]').textContent();
+    expect(label === read(browserLang.replace('-', '_')).interfaceLanguage.message, `"Browser default" gave "${label}"`);
+    await settings.close();
+  }
+
   // The tab keeps the old script when the extension updates: the picker must still open
   await worker.evaluate(() => setTimeout(() => chrome.runtime.reload(), 50));
   await page.waitForTimeout(1500);
@@ -168,4 +198,4 @@ try {
   if (pseudo) fs.rmSync(root, { recursive: true, force: true });
 }
 assert.deepEqual(problems, []);
-console.log(`${lang}${pseudo ? ' (pseudo)' : ''}: ok`);
+console.log(`${browserLang}${picked ? ` with ${picked} picked` : ''}${pseudo ? ' (pseudo)' : ''}: ok`);
