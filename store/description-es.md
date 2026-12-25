@@ -11,9 +11,10 @@ QUÉ OFRECE
 • Romanización de escrituras no latinas, para saber cómo suena
 • Palabras guardadas: marca una palabra con la estrella para conservarla con su traducción y la frase de donde salió. Abre la lista desde el icono de la barra de herramientas, búscala o expórtala a CSV
 • Temas claro y oscuro
+• Usa la extensión en español, inglés, francés, chino, japonés o árabe, sea cual sea el idioma de tu navegador
 • Si Google no está disponible, se usa la traducción integrada de Chrome en el propio dispositivo, si tu navegador la admite
 
 PRIVACIDAD
-El texto que seleccionas se envía a Google Traductor solo para traducirlo y leerlo en voz alta. Las palabras guardadas se quedan en tu dispositivo; tus ajustes de idioma y tema se sincronizan con tu navegador. Sin cuenta, sin rastreo, sin analíticas.
+El texto que seleccionas se envía a Google Traductor solo para traducirlo y leerlo en voz alta. Las palabras guardadas y el idioma de la interfaz que elijas se quedan en tu dispositivo; tus idiomas de traducción y el tema se sincronizan con tu navegador. Sin cuenta, sin rastreo, sin analíticas.
 
 Sin relación con Google.

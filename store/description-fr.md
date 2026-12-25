@@ -11,9 +11,10 @@ CE QUE VOUS OBTENEZ
 • La romanisation des écritures non latines, pour savoir comment cela se prononce
 • Les mots enregistrés : cliquez sur l’étoile pour garder un mot avec sa traduction et la phrase d’où il vient. Ouvrez la liste depuis l’icône de la barre d’outils, cherchez-y ou exportez-la en CSV
 • Thèmes clair et sombre
+• Utilisez l’extension en français, anglais, espagnol, chinois, japonais ou arabe, quelle que soit la langue de votre navigateur
 • Si Google est indisponible, la traduction intégrée à Chrome, sur l’appareil, prend le relais si votre navigateur la prend en charge
 
 VIE PRIVÉE
-Le texte sélectionné est envoyé à Google Traduction uniquement pour le traduire et le lire à voix haute. Les mots enregistrés restent sur votre appareil ; vos réglages de langue et de thème sont synchronisés par votre navigateur. Pas de compte, pas de suivi, pas de statistiques.
+Le texte sélectionné est envoyé à Google Traduction uniquement pour le traduire et le lire à voix haute. Les mots enregistrés et la langue d’interface choisie restent sur votre appareil ; vos langues de traduction et votre thème sont synchronisés par votre navigateur. Pas de compte, pas de suivi, pas de statistiques.
 
 Sans lien avec Google.
