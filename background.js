@@ -6,13 +6,30 @@ chrome.runtime.onInstalled.addListener(({ reason, previousVersion }) => {
       if (!targetLang) chrome.storage.sync.set({ targetLang: "en" });
     });
   }
-  // Firefox for Android has no right-click menu
-  chrome.contextMenus?.create({
-    id: "translate-selection",
-    title: chrome.i18n.getMessage("menuTranslate"),
-    contexts: ["selection"]
+  chrome.storage.local.get("ui", ({ ui }) => {
+    // Firefox for Android has no right-click menu
+    chrome.contextMenus?.create({
+      id: "translate-selection",
+      title: menuTitle(ui),
+      contexts: ["selection"]
+    });
+    if (reason === "update" && ui) refreshUi(ui.lang);
   });
 });
+
+// `ui` is the interface language picked in the toolbar popup, if any, with its text: see i18n.js
+const menuTitle = (ui) => ui?.messages.menuTranslate?.message || chrome.i18n.getMessage("menuTranslate");
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== "local" || !changes.ui) return;
+  chrome.contextMenus?.update("translate-selection", { title: menuTitle(changes.ui.newValue) });
+});
+
+// The stored text is a copy of the version it was picked in
+async function refreshUi(lang) {
+  const file = await fetch(chrome.runtime.getURL(`_locales/${lang.replace("-", "_")}/messages.json`));
+  chrome.storage.local.set({ ui: { lang, messages: await file.json() } });
+}
 
 chrome.contextMenus?.onClicked.addListener(async (info, tab) => {
   if (info.menuItemId === "translate-selection") {

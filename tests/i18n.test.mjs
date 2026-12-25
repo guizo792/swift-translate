@@ -24,7 +24,7 @@ function install(reason, stored, previousVersion) {
     storage: { sync: {
       get: (key, done) => done({ ...stored }),
       set: (value) => writes.push(JSON.parse(JSON.stringify(value))),
-    } },
+    }, local: { get: (key, done) => done({}) }, onChanged: { addListener() {} } },
   };
   vm.runInNewContext(source('background.js'), { chrome });
   onInstalled({ reason, previousVersion });
@@ -123,11 +123,12 @@ test('background.js still translates where there is no right-click menu (Firefox
   const chrome = {
     runtime: { onInstalled: { addListener: (f) => listeners.push(f) }, onMessage: { addListener: (f) => listeners.push(f) } },
     i18n: { getMessage: (key) => key },
-    storage: { sync: { get() {}, set() {} } },
+    storage: { sync: { get() {}, set() {} }, local: { get: (key, done) => done({}) }, onChanged: { addListener: (f) => listeners.push(f) } },
   };
   vm.runInNewContext(source('background.js'), { chrome });
-  assert.equal(listeners.length, 2);
+  assert.equal(listeners.length, 3);
   listeners[0]({ reason: 'install' }); // creating the menu must not throw either
+  listeners[1]({ ui: {} }, 'local'); // nor renaming it
 });
 
 // Runs i18n.js in a browser set to German, with this in storage.local
@@ -154,4 +155,41 @@ test('a picked interface language replaces the browser\'s', () => {
   // The text put in is not itself read as a pattern
   assert.equal(t('savedCount', '$& $1'), messages('zh_CN').savedCount.message.replace('$1', () => '$& $1'));
   assert.equal(t('notThereYet'), 'browser notThereYet '); // text saved by an older version
+});
+
+// Runs background.js with `ui` in storage.local, fires onInstalled, and returns the menu's titles and what was stored
+async function menu(ui, reason) {
+  const local = { ...(ui && { ui }) };
+  const titles = [];
+  let onInstalled, onChanged;
+  const chrome = {
+    runtime: { getURL: (file) => file, onInstalled: { addListener: (f) => (onInstalled = f) }, onMessage: { addListener() {} } },
+    contextMenus: { create: ({ title }) => titles.push(title), update: (id, { title }) => titles.push(title), onClicked: { addListener() {} } },
+    i18n: { getMessage: (key) => `browser ${key}` },
+    storage: {
+      sync: { get() {}, set() {} },
+      local: { get: (key, done) => done({ ...local }), set: (value) => Object.assign(local, value) },
+      onChanged: { addListener: (f) => (onChanged = f) },
+    },
+  };
+  const fetch = async (file) => ({ json: async () => JSON.parse(source(file)) });
+  vm.runInNewContext(source('background.js'), { chrome, fetch });
+  onInstalled({ reason, previousVersion: '1.5.1' });
+  await new Promise((done) => setTimeout(done));
+  return { titles, local, change: (newValue, area = 'local') => onChanged({ ui: { newValue } }, area) };
+}
+
+test('the right-click menu is in the picked interface language', async () => {
+  const french = { lang: 'fr', messages: messages('fr') };
+  assert.deepEqual((await menu(french, 'install')).titles, [french.messages.menuTranslate.message]);
+  const { titles, change } = await menu(undefined, 'install');
+  change(french);
+  change(undefined); // back to "Browser default"
+  assert.deepEqual(titles, ['browser menuTranslate', french.messages.menuTranslate.message, 'browser menuTranslate']);
+});
+
+test('an update refreshes the stored interface text, and stores none for someone who picked no language', async () => {
+  const { local } = await menu({ lang: 'zh-CN', messages: {} }, 'update');
+  assert.deepEqual(JSON.parse(JSON.stringify(local.ui)), { lang: 'zh-CN', messages: messages('zh_CN') });
+  assert.deepEqual((await menu(undefined, 'update')).local, {});
 });
