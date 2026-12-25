@@ -129,3 +129,29 @@ test('background.js still translates where there is no right-click menu (Firefox
   assert.equal(listeners.length, 2);
   listeners[0]({ reason: 'install' }); // creating the menu must not throw either
 });
+
+// Runs i18n.js in a browser set to German, with this in storage.local
+function interfaceText(stored) {
+  const chrome = {
+    i18n: { getUILanguage: () => 'de', getMessage: (key, subs) => `browser ${key} ${subs}` },
+    storage: { local: { get: (key, done) => done({ ...stored }) } },
+  };
+  const page = vm.runInNewContext(source('i18n.js') + ';({ t, uiLanguage, loadUi })', { chrome });
+  page.loadUi(() => {});
+  return page;
+}
+
+test('the interface follows the browser until a language is picked', () => {
+  const { t, uiLanguage } = interfaceText({});
+  assert.equal(uiLanguage(), 'de');
+  assert.equal(t('savedCount', '3'), 'browser savedCount 3');
+});
+
+test('a picked interface language replaces the browser\'s', () => {
+  const { t, uiLanguage } = interfaceText({ ui: { lang: 'zh-CN', messages: messages('zh_CN') } });
+  assert.equal(uiLanguage(), 'zh-CN');
+  assert.equal(t('translate'), messages('zh_CN').translate.message);
+  // The text put in is not itself read as a pattern
+  assert.equal(t('savedCount', '$& $1'), messages('zh_CN').savedCount.message.replace('$1', () => '$& $1'));
+  assert.equal(t('notThereYet'), 'browser notThereYet '); // text saved by an older version
+});
