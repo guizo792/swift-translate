@@ -193,3 +193,8 @@ test('an update refreshes the stored interface text, and stores none for someone
   assert.deepEqual(JSON.parse(JSON.stringify(local.ui)), { lang: 'zh-CN', messages: messages('zh_CN') });
   assert.deepEqual((await menu(undefined, 'update')).local, {});
 });
+
+test('the interface language dropdown lists every language in _locales', () => {
+  const listed = vm.runInNewContext(`(${source('popup.js').match(/INTERFACE_LANGUAGES = ({.*?});/)[1]})`);
+  assert.deepEqual(Object.keys(listed).map((code) => code.replace('-', '_')).sort(), fs.readdirSync(LOCALES).sort());
+});

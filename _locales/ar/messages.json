@@ -35,6 +35,12 @@
   "selectionIconHint": {
     "message": "عند إيقافها: انقر بزر الفأرة الأيمن على النص المحدد واختر «ترجمة النص المحدد»"
   },
+  "interfaceLanguage": {
+    "message": "لغة الواجهة"
+  },
+  "browserDefault": {
+    "message": "لغة المتصفح"
+  },
   "editText": {
     "message": "تعديل النص"
   },

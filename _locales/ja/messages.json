@@ -35,6 +35,12 @@
   "selectionIconHint": {
     "message": "オフの場合は、選択範囲を右クリックして「選択範囲を翻訳」を選びます"
   },
+  "interfaceLanguage": {
+    "message": "表示言語"
+  },
+  "browserDefault": {
+    "message": "ブラウザーの設定に従う"
+  },
   "editText": {
     "message": "原文を編集"
   },

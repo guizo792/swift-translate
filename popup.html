@@ -51,6 +51,9 @@
     .lead { display: flex; align-items: center; gap: 10px; }
     .lead svg { fill: var(--accent); width: 20px; height: 20px; }
 
+    select { max-width: 140px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
+    select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
     /* the switch */
     .switch { position: relative; width: 36px; height: 20px; flex: none; }
     .switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
@@ -87,6 +90,10 @@
         <small data-i18n="selectionIconHint"></small>
       </span>
       <span class="switch"><input type="checkbox" id="icon"><span></span></span>
+    </label>
+    <label class="row" for="ui-lang">
+      <span class="title" data-i18n="interfaceLanguage"></span>
+      <select id="ui-lang"><option value="" data-i18n="browserDefault"></option></select>
     </label>
     <a class="row" id="vocab" href="vocab.html" target="_blank">
       <span class="lead">

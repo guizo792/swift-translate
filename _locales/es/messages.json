@@ -35,6 +35,12 @@
   "selectionIconHint": {
     "message": "Desactivado: haz clic derecho en la selección y elige «Traducir selección»"
   },
+  "interfaceLanguage": {
+    "message": "Idioma de la interfaz"
+  },
+  "browserDefault": {
+    "message": "Idioma del navegador"
+  },
   "editText": {
     "message": "Editar texto"
   },

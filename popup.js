@@ -87,6 +87,24 @@ chrome.storage.sync.get(
 );
 
 icon.onchange = () => chrome.storage.sync.set({ showIcon: icon.checked });
+
+// The languages in _locales, each in its own name
+const INTERFACE_LANGUAGES = { en: "English", fr: "Français", es: "Español", "zh-CN": "简体中文", ja: "日本語", ar: "العربية" };
+const uiSelect = document.getElementById("ui-lang");
+for (const [code, name] of Object.entries(INTERFACE_LANGUAGES)) uiSelect.add(new Option(name, code));
+uiSelect.value = pickedUi ? pickedUi.lang : "";
+uiSelect.onchange = async () => {
+  const lang = uiSelect.value;
+  if (lang) {
+    // Kept with its text, which web pages could not load from the extension's files
+    const file = await fetch(`_locales/${lang.replace("-", "_")}/messages.json`);
+    await chrome.storage.local.set({ ui: { lang, messages: await file.json() } });
+  } else {
+    await chrome.storage.local.remove("ui");
+  }
+  location.reload();
+};
+
 // Links in a popup open in a new tab, then the popup should close
 document.getElementById("vocab").addEventListener("click", () => setTimeout(close, 50));
 

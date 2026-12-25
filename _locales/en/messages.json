@@ -35,6 +35,12 @@
   "selectionIconHint": {
     "message": "Off: right-click a selection and choose Translate Selection"
   },
+  "interfaceLanguage": {
+    "message": "Interface language"
+  },
+  "browserDefault": {
+    "message": "Browser default"
+  },
   "editText": {
     "message": "Edit text"
   },
