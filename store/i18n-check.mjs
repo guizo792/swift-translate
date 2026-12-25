@@ -97,9 +97,9 @@ try {
   const ext = (file) => `chrome-extension://${extensionId}/${file}`;
 
   // The pages fill in their text after reading storage
-  const openExt = async (file) => { await page.goto(ext(file)); await page.waitForSelector('html[lang]'); };
+  const openExt = async (file, filled) => { await page.goto(ext(file)); await page.waitForSelector(filled); };
 
-  await openExt('popup.html');
+  await openExt('popup.html', 'html[lang]');
   const pick = async (popup, code) => {
     await Promise.all([popup.waitForEvent('load'), popup.selectOption('#ui-lang', code)]);
     await popup.waitForSelector('html[lang]');
@@ -129,7 +129,7 @@ try {
   await page.fill('#lang', 'zzzz');
   await noEnglish(page, 'toolbar popup, no match');
 
-  await openExt('vocab.html');
+  await openExt('vocab.html', '#empty:not(:empty)');
   await noEnglish(page, 'saved words, empty');
   await worker.evaluate(() => chrome.storage.local.set({ vocab: [{ id: 1, text: 'Hello', translation: 'Hallo', sl: 'en', tl: 'de', savedAt: 1 }] }));
   await page.waitForSelector('.card');
@@ -179,7 +179,14 @@ try {
   await noEnglish(page, 'refused lookup');
 
   if (picked) {
+    // Without a stored translation language, the popup on a page also follows the browser, not the picked language
+    await worker.evaluate(() => chrome.storage.sync.remove('targetLang'));
     const settings = await context.newPage();
+    await settings.goto('http://i18n.test/');
+    await settings.mouse.dblclick(70, 57);
+    await settings.locator(`button[title="${msg('translate')}"]`).click();
+    const target = await settings.locator('#tl').evaluate((n) => n.dataset.value);
+    expect(target === browserLang, `with ${picked} picked, a page translates into ${target}, not ${browserLang}`);
     await settings.goto(ext('popup.html'));
     await settings.waitForSelector('html[lang]');
     await pick(settings, '');
