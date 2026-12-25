@@ -4,8 +4,9 @@ const countEl = document.getElementById("count");
 const searchEl = document.getElementById("search");
 let vocab = [];
 
+await new Promise(loadUi);
 localizePage();
-const ui = chrome.i18n.getUILanguage();
+const ui = uiLanguage();
 const names = new Intl.DisplayNames([ui], { type: "language" });
 const langName = (code) => {
   try {

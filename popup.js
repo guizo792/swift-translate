@@ -1,13 +1,15 @@
+await new Promise(loadUi);
 localizePage();
 const input = document.getElementById("lang");
 const list = document.getElementById("list");
 const icon = document.getElementById("icon");
-const ui = chrome.i18n.getUILanguage();
+const ui = uiLanguage();
 const collator = new Intl.Collator(ui);
 const languages = Object.keys(LANGUAGES)
   .filter((code) => code !== "auto")
   .map((code) => [code, languageName(code, ui)])
   .sort((a, b) => collator.compare(a[1], b[1]));
+// What text is translated into follows the browser, not the interface language
 const fallback = defaultTarget(chrome.i18n.getUILanguage());
 let current = fallback;
 let shown = [];

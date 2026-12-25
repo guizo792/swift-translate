@@ -40,7 +40,7 @@ function startTranslation(text) {
     (data) => {
       isDark = data.theme === "dark";
       recentLanguages = data.recentLangs;
-      showOverlay(text, startingSource(data.sourceLang, data.targetLang), data.targetLang, coords, context);
+      loadUi(() => showOverlay(text, startingSource(data.sourceLang, data.targetLang), data.targetLang, coords, context));
     },
   );
 }
@@ -137,7 +137,7 @@ document.addEventListener("mouseup", (e) => {
     const rect = sel.getRangeAt(0).getBoundingClientRect();
     if (!rect.width && !rect.height) return;
     // Where the button was released, which on several lines is far from the selection's bounding box
-    showSelectionIcon(text, { x: e.clientX, y: e.clientY });
+    loadUi(() => showSelectionIcon(text, { x: e.clientX, y: e.clientY }));
   }, 0);
 });
 
@@ -199,7 +199,7 @@ function createLanguagePicker(shadow, id, { includeAuto }) {
   root.append(button);
 
   // Looked up now: once the extension updates, a popup still open on the page can no longer call chrome.i18n
-  const ui = chrome.i18n.getUILanguage();
+  const ui = uiLanguage();
   const text = {
     search: t("searchLanguages"),
     none: t("noLanguageFound"),
@@ -398,7 +398,7 @@ function showOverlay(originalText, initialSl, initialTl, coords, context = "") {
   const shadow = overlayHost.attachShadow({ mode: "open" });
   const container = document.createElement("div");
   container.className = "gt-box";
-  container.lang = chrome.i18n.getUILanguage();
+  container.lang = uiLanguage();
 
   const style = document.createElement("style");
   const direction = t("textDirection"); // the interface's, whichever way the page runs
@@ -886,7 +886,7 @@ function requestTranslation(text, sl, tl, container) {
       const offline = await translateOnDevice(text, sl, tl);
       if (id !== requestId) return;
       lastResult = offline || "";
-      resEl().lang = offline ? tl : chrome.i18n.getUILanguage();
+      resEl().lang = offline ? tl : uiLanguage();
       resEl().innerText =
         offline ||
         (r?.rateLimited

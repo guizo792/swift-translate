@@ -92,7 +92,10 @@ try {
   await page.emulateMedia({ reducedMotion: 'reduce' }); // no half-faded screenshots
   const ext = (file) => `chrome-extension://${extensionId}/${file}`;
 
-  await page.goto(ext('popup.html'));
+  // The pages fill in their text after reading storage
+  const openExt = async (file) => { await page.goto(ext(file)); await page.waitForSelector('html[lang]'); };
+
+  await openExt('popup.html');
   await noEnglish(page, 'toolbar popup');
   await layout(page, 'body', 'toolbar popup');
   const knob = await page.evaluate(() => {
@@ -106,7 +109,7 @@ try {
   await page.fill('#lang', 'zzzz');
   await noEnglish(page, 'toolbar popup, no match');
 
-  await page.goto(ext('vocab.html'));
+  await openExt('vocab.html');
   await noEnglish(page, 'saved words, empty');
   await worker.evaluate(() => chrome.storage.local.set({ vocab: [{ id: 1, text: 'Hello', translation: 'Hallo', sl: 'en', tl: 'de', savedAt: 1 }] }));
   await page.waitForSelector('.card');
